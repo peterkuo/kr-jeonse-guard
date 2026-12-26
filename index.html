@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Korea Jeonse &amp; Banjeonse deposit safety checker: audits Jeonse ratio, senior mortgage risk, HUG 126% cap, regional super-priority repayment, and pre-signing checklist 100% offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="전월세 깡통전세 안전점검 · Korea Jeonse Safety Guard">
+  <meta property="og:description" content="Audit Korean Jeonse/Banjeonse risk ratio, HUG 126% limit, and regional super-priority repayment thresholds 100% locally.">
+  <title>전월세 깡통전세 안전점검 · Korea Jeonse Safety Guard</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="app-header">
+      <div class="brand-row">
+        <strong id="appTitle" data-text="appTitle">전월세 깡통전세 안전점검</strong>
+        <span class="meta-pills" dir="ltr">
+          <span class="region-tag" data-text="regionBadge">KR 전용</span>
+          <small id="version"></small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="도움말" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div class="preset-bar" aria-label="Quick presets">
+      <span class="preset-label" data-text="presetLabel">빠른 예시</span>
+      <div class="preset-actions">
+        <button id="presetSafe" type="button" class="pill-btn" data-text="presetSafe">안전 아파트</button>
+        <button id="presetRisky" type="button" class="pill-btn" data-text="presetRisky">위험 빌라 (126% 초과)</button>
+        <button id="presetBanjeonse" type="button" class="pill-btn" data-text="presetBanjeonse">반전세 소액임차</button>
+        <button id="resetBtn" type="button" class="pill-btn pill-muted" data-text="clear">초기화</button>
+      </div>
+    </div>
+
+    <div class="workspace-grid">
+      <section class="card inputs-card" aria-labelledby="inputsHeading">
+        <h1 id="inputsHeading" class="card-title" data-text="inputsTitle">매물 · 보증금 정보 (단위: 만원)</h1>
+
+        <div class="field">
+          <label for="regionSelect" data-text="regionLabel">지역 구분 (최우선변제 기준)</label>
+          <select id="regionSelect">
+            <option value="seoul" data-text="regionSeoul">서울특별시 (1억 6,500만 이하 → 최대 5,500만)</option>
+            <option value="metro_overcrowded" data-text="regionOvercrowded">수도권 과밀억제권역 · 세종 · 용인 · 화성 · 김포 (1억 4,500만 이하 → 최대 4,800만)</option>
+            <option value="metro_city" data-text="regionMetro">광역시(과밀·군 제외) · 안산 · 광주 · 파주 · 이천 · 평택 (8,500만 이하 → 최대 2,800만)</option>
+            <option value="other" data-text="regionOther">그 밖의 지역 (7,500만 이하 → 최대 2,500만)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <span class="field-label" data-text="basisLabel">주택 가격 산정 기준</span>
+          <div class="segmented" role="group" aria-label="Valuation basis">
+            <button id="basisMarket" type="button" class="seg-btn" aria-pressed="true" data-text="basisMarket">시세 · 실거래가</button>
+            <button id="basisOfficial" type="button" class="seg-btn" aria-pressed="false" data-text="basisOfficial">공시가격 (빌라 등 HUG 126%)</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="propertyValue" data-text="propertyValueLabel">주택 시세 또는 공시가격</label>
+            <span id="propertyValueFormatted" class="krw-preview" dir="ltr"></span>
+          </div>
+          <div class="input-wrap">
+            <input id="propertyValue" type="number" inputmode="numeric" min="0" step="100" value="32000">
+            <span class="unit-suffix" data-text="manwonUnit">만원</span>
+          </div>
+          <small class="field-hint" data-text="unitHint">만원 단위로 입력하세요 (예: 20,000 = 2억 원)</small>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="seniorMortgage" data-text="seniorMortgageLabel">선순위 근저당 채권최고액 + 선순위 보증금</label>
+            <span id="seniorMortgageFormatted" class="krw-preview" dir="ltr"></span>
+          </div>
+          <div class="input-wrap">
+            <input id="seniorMortgage" type="number" inputmode="numeric" min="0" step="100" value="4000">
+            <span class="unit-suffix" data-text="manwonUnit">만원</span>
+          </div>
+          <small class="field-hint" data-text="seniorMortgageHint">등기부등본 을구 채권최고액 기준 (대출 원금의 약 110~120%)</small>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="depositAmount" data-text="depositLabel">내 전세 · 월세 보증금</label>
+            <span id="depositAmountFormatted" class="krw-preview" dir="ltr"></span>
+          </div>
+          <div class="input-wrap">
+            <input id="depositAmount" type="number" inputmode="numeric" min="0" step="100" value="18000">
+            <span class="unit-suffix" data-text="manwonUnit">만원</span>
+          </div>
+        </div>
+
+        <div class="split-fields">
+          <div class="field">
+            <div class="label-row">
+              <label for="monthlyRent" data-text="monthlyRentLabel">월세 (반전세인 경우)</label>
+              <span id="monthlyRentFormatted" class="krw-preview" dir="ltr"></span>
+            </div>
+            <div class="input-wrap">
+              <input id="monthlyRent" type="number" inputmode="numeric" min="0" step="5" value="0">
+              <span class="unit-suffix" data-text="manwonUnit">만원</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="conversionRate" data-text="conversionRateLabel">전월세전환율 (%)</label>
+            <div class="input-wrap">
+              <input id="conversionRate" type="number" inputmode="decimal" min="0.5" max="20" step="0.1" value="5.0">
+              <span class="unit-suffix">%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="results-stack">
+        <section id="verdictCard" class="card verdict-card" aria-labelledby="verdictHeading" aria-live="polite">
+          <div class="verdict-top">
+            <div>
+              <span class="eyebrow" data-text="verdictTitle">안전도 진단 결과</span>
+              <div class="verdict-status-row">
+                <svg id="verdictIcon" class="status-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3 4 6.5v5.5c0 4.9 3.4 9.4 8 10.5 4.6-1.1 8-5.6 8-10.5V6.5L12 3Z"/>
+                  <path id="verdictGlyph" d="m9 12 2 2 4-4"/>
+                </svg>
+                <strong id="verdictBadge" class="verdict-badge">비교적 안전</strong>
+              </div>
+            </div>
+            <output id="totalRatioHero" class="hero-ratio" dir="ltr">68.8%</output>
+          </div>
+          <p id="verdictDesc" class="verdict-desc"></p>
+
+          <div class="meter-wrap" aria-hidden="true">
+            <div class="meter-track">
+              <div id="meterFill" class="meter-fill"></div>
+              <span class="tick tick-70" title="70%"></span>
+              <span class="tick tick-80" title="80%"></span>
+              <span class="tick tick-90" title="90%"></span>
+              <span class="tick tick-100" title="100%"></span>
+            </div>
+            <div class="meter-labels" dir="ltr">
+              <span>0%</span><span>70%</span><span>80%</span><span>90%</span><span>100%+</span>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-cell">
+              <span class="metric-label" data-text="metricTotalRatio">실질 부채비율 (선순위+보증금)</span>
+              <strong id="metricTotalRatioVal" class="metric-val" dir="ltr">-</strong>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label" data-text="metricPureRatio">순수 전세가율</span>
+              <strong id="metricPureRatioVal" class="metric-val" dir="ltr">-</strong>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label" data-text="metricRecognized">HUG 인정 주택가격</span>
+              <strong id="metricRecognizedVal" class="metric-val" dir="ltr">-</strong>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label" data-text="metricHugLimit">HUG 보증 가입 상한선</span>
+              <strong id="metricHugLimitVal" class="metric-val" dir="ltr">-</strong>
+              <small id="hugStatusTag" class="hug-tag">-</small>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label" data-text="metricAuction75">75% 낙찰 가정 시 예상 회수</span>
+              <strong id="metricAuction75Val" class="metric-val" dir="ltr">-</strong>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label" data-text="metricConverted">월세 포함 환산전세금</span>
+              <strong id="metricConvertedVal" class="metric-val" dir="ltr">-</strong>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <button id="copySummary" type="button" class="btn-primary">
+              <svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-text="copySummary">진단 요약 복사</span>
+            </button>
+            <button id="shareLink" type="button" class="btn-secondary">
+              <svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+              <span data-text="shareLink">설정 링크 공유</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="card priority-card" aria-labelledby="priorityHeading">
+          <div class="card-head-row">
+            <h2 id="priorityHeading" class="card-title" data-text="priorityTitle">소액임차인 최우선변제금 (주택임대차보호법)</h2>
+            <span id="priorityBadge" class="status-pill">-</span>
+          </div>
+          <div class="priority-grid">
+            <div class="metric-cell">
+              <span class="metric-label" data-text="priorityMaxProtect">최대 최우선변제금</span>
+              <strong id="priorityProtectedVal" class="metric-val" dir="ltr">-</strong>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label" data-text="priorityRegionCap">지역 보증금 상한</span>
+              <strong id="priorityRegionCapVal" class="metric-val" dir="ltr">-</strong>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label" data-text="priorityHalfCap">주택가액 1/2 상한</span>
+              <strong id="priorityHalfCapVal" class="metric-val" dir="ltr">-</strong>
+            </div>
+          </div>
+          <p class="rule-note" data-text="priorityRuleNote"></p>
+        </section>
+
+        <section class="card checklist-card" aria-labelledby="checklistHeading">
+          <div class="card-head-row">
+            <h2 id="checklistHeading" class="card-title" data-text="checklistTitle">계약 전·후 필수 안전 체크리스트</h2>
+            <span id="checklistProgress" class="progress-pill" dir="ltr">0 / 7</span>
+          </div>
+          <ul class="checklist-list">
+            <li><label class="chk-row"><input id="chk1" type="checkbox"><span data-text="chk1"></span></label></li>
+            <li><label class="chk-row"><input id="chk2" type="checkbox"><span data-text="chk2"></span></label></li>
+            <li><label class="chk-row"><input id="chk3" type="checkbox"><span data-text="chk3"></span></label></li>
+            <li><label class="chk-row"><input id="chk4" type="checkbox"><span data-text="chk4"></span></label></li>
+            <li><label class="chk-row"><input id="chk5" type="checkbox"><span data-text="chk5"></span></label></li>
+            <li><label class="chk-row"><input id="chk6" type="checkbox"><span data-text="chk6"></span></label></li>
+            <li><label class="chk-row"><input id="chk7" type="checkbox"><span data-text="chk7"></span></label></li>
+          </ul>
+        </section>
+
+        <aside class="disclaimer-box">
+          <strong data-text="disclaimerTitle">안내 및 법적 고지</strong>
+          <p data-text="disclaimerBody"></p>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">도움말</h2>
+      <button id="close" aria-label="닫기">×</button>
+    </form>
+
+    <div class="dialog-lang-row">
+      <label for="language" data-text="language">언어</label>
+      <select id="language" aria-label="언어"></select>
+    </div>
+
+    <div class="dialog-info-box">
+      <h3 data-text="helpFormulaTitle">계산 공식 및 기준</h3>
+      <p class="pre-line" data-text="helpFormulaDesc"></p>
+      <h3 data-text="disclaimerTitle">안내 및 법적 고지</h3>
+      <p data-text="disclaimerBody"></p>
+    </div>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>업데이트 확인 및 설치</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="kr-jeonse-guard.html">
+      <span data-text="download">오프라인 HTML 다운로드</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">버전 기록</summary>
+      <div class="current-version"><span data-text="pastCurrent">현재 버전</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>모든 버전 표시</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=kr-jeonse-guard&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,1743 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Korea Jeonse &amp; Banjeonse deposit safety checker: audits Jeonse ratio, senior mortgage risk, HUG 126% cap, regional super-priority repayment, and pre-signing checklist 100% offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="전월세 깡통전세 안전점검 · Korea Jeonse Safety Guard">
+  <meta property="og:description" content="Audit Korean Jeonse/Banjeonse risk ratio, HUG 126% limit, and regional super-priority repayment thresholds 100% locally.">
+  <title>전월세 깡통전세 안전점검 · Korea Jeonse Safety Guard</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-sub: #efece3;
+  --ink: #232c25;
+  --soft: #59635b;
+  --accent: #345747;
+  --accent-ink: #ffffff;
+  --line: #dbd7cb;
+  --radius: 14px;
+  --tap-min: 44px;
+  --safe-fg: #1d5b3f;
+  --safe-bg: #e5f3ec;
+  --caution-fg: #7a4e08;
+  --caution-bg: #fbf2db;
+  --high-fg: #9a3412;
+  --high-bg: #fde9d7;
+  --crit-fg: #991b1b;
+  --crit-bg: #fee2e2;
+  font: 100%/1.5 system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+
+:root { --top-gap: 40px; }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px; }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 66rem);
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.app-header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.brand-row strong {
+  font-size: clamp(1.06rem, 2.2vw, 1.28rem);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.meta-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--soft);
+  font-size: 0.84rem;
+}
+
+.region-tag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.76rem;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-sub);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:active { filter: brightness(0.92); }
+:focus-visible { outline: 3px solid #246454; outline-offset: 2px; }
+
+#help {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-weight: 700;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.preset-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.preset-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1 1 auto;
+  align-items: center;
+}
+
+.pill-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.pill-muted {
+  margin-inline-start: auto;
+  background: transparent;
+  color: var(--soft);
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (min-width: 880px) {
+  .workspace-grid {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.12fr);
+    gap: 16px;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-width: 0;
+}
+
+.card-title {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.results-stack {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 13px;
+}
+
+.field:last-child { margin-bottom: 0; }
+
+.field label, .field-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.label-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.krw-preview {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.field select {
+  width: 100%;
+  max-width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-overflow: ellipsis;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+.seg-btn {
+  min-height: 44px;
+  background: transparent;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border-radius: 9px;
+  padding: 6px 8px;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.input-wrap {
+  display: flex;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding-inline: 12px;
+  min-height: 46px;
+}
+
+.input-wrap:focus-within {
+  outline: 3px solid #246454;
+  outline-offset: 1px;
+}
+
+.input-wrap input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 8px 0;
+  font-size: 1.06rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.unit-suffix {
+  flex: 0 0 auto;
+  font-size: 0.88rem;
+  color: var(--soft);
+  margin-inline-start: 8px;
+}
+
+.field-hint {
+  font-size: 0.8rem;
+  color: var(--soft);
+  line-height: 1.4;
+}
+
+.split-fields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 480px) {
+  .split-fields {
+    grid-template-columns: 1.2fr 0.8fr;
+  }
+}
+
+.verdict-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.eyebrow {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--soft);
+  margin-bottom: 4px;
+}
+
+.verdict-status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-svg {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.verdict-badge {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.hero-ratio {
+  font-size: clamp(1.5rem, 4vw, 2.05rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  flex: 0 0 auto;
+}
+
+.verdict-card[data-level="safe"] .verdict-status-row,
+.verdict-card[data-level="safe"] .hero-ratio { color: var(--safe-fg); }
+.verdict-card[data-level="caution"] .verdict-status-row,
+.verdict-card[data-level="caution"] .hero-ratio { color: var(--caution-fg); }
+.verdict-card[data-level="high"] .verdict-status-row,
+.verdict-card[data-level="high"] .hero-ratio { color: var(--high-fg); }
+.verdict-card[data-level="critical"] .verdict-status-row,
+.verdict-card[data-level="critical"] .hero-ratio { color: var(--crit-fg); }
+
+.verdict-desc {
+  margin: 8px 0 12px;
+  font-size: 0.9rem;
+  color: var(--soft);
+  line-height: 1.48;
+}
+
+.meter-wrap {
+  margin-bottom: 14px;
+}
+
+.meter-track {
+  position: relative;
+  height: 12px;
+  background: var(--surface-sub);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.verdict-card[data-level="safe"] .meter-fill { background: var(--safe-fg); }
+.verdict-card[data-level="caution"] .meter-fill { background: #b4730b; }
+.verdict-card[data-level="high"] .meter-fill { background: #c2410c; }
+.verdict-card[data-level="critical"] .meter-fill { background: var(--crit-fg); }
+
+.tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #ffffffb3;
+}
+.tick-70 { left: 58.33%; }
+.tick-80 { left: 66.67%; }
+.tick-90 { left: 75%; }
+.tick-100 { left: 83.33%; }
+
+.meter-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 0.74rem;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.metrics-grid, .priority-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 540px) {
+  .priority-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.metric-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  align-content: start;
+}
+
+.metric-label {
+  font-size: 0.78rem;
+  color: var(--soft);
+  line-height: 1.3;
+}
+
+.metric-val {
+  font-size: 0.98rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.hug-tag {
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+.hug-tag[data-ok="true"] { color: var(--safe-fg); }
+.hug-tag[data-ok="false"] { color: var(--crit-fg); }
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.btn-primary, .btn-secondary {
+  flex: 1 1 10rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-secondary {
+  background: var(--surface-sub);
+  color: var(--ink);
+}
+
+.btn-svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.card-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.card-head-row .card-title { margin-bottom: 0; }
+
+.status-pill, .progress-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.79rem;
+  font-weight: 700;
+  background: var(--surface-sub);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.status-pill[data-eligible="true"] {
+  background: var(--safe-bg);
+  color: var(--safe-fg);
+}
+
+.status-pill[data-eligible="false"] {
+  background: var(--caution-bg);
+  color: var(--caution-fg);
+}
+
+.rule-note {
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  color: var(--soft);
+  line-height: 1.48;
+}
+
+.checklist-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.chk-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.89rem;
+  line-height: 1.45;
+}
+
+.chk-row:hover { background: var(--bg); }
+
+.chk-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.chk-row input:checked + span {
+  color: var(--soft);
+  text-decoration: line-through;
+}
+
+.disclaimer-box {
+  background: var(--surface-sub);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-size: 0.8rem;
+  color: var(--soft);
+  line-height: 1.5;
+}
+
+.disclaimer-box strong {
+  display: block;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.disclaimer-box p { margin: 0; }
+
+dialog {
+  color: inherit;
+  width: min(92vw, 32rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop { background: #262d294d; }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+h2 { margin: 0; }
+h3 { margin-bottom: 0.25rem; }
+p { margin-top: 0.25rem; }
+
+.dialog-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 0;
+  padding: 10px 12px;
+  background: var(--bg);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+.dialog-lang-row label { font-weight: 600; font-size: 0.94rem; }
+#language { min-width: max(8rem, 120px); background: var(--surface); border: 1px solid var(--line); }
+
+.dialog-info-box {
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-size: 0.9rem;
+}
+
+.dialog-info-box h3:first-child { margin-top: 0; }
+.pre-line { white-space: pre-line; }
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none; }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: 0.92rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+footer a, summary { color: #345747; cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: #e5e5dc; overflow-wrap: anywhere; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.94rem; }
+#offline { overflow-wrap: anywhere; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--soft); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--surface-sub); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 28rem);
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+#toast:popover-open, #toast.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.toast-undo-btn {
+  min-height: 36px;
+  min-width: 44px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #d9c79e;
+  color: #1f2720;
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="app-header">
+      <div class="brand-row">
+        <strong id="appTitle" data-text="appTitle">전월세 깡통전세 안전점검</strong>
+        <span class="meta-pills" dir="ltr">
+          <span class="region-tag" data-text="regionBadge">KR 전용</span>
+          <small id="version"></small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="도움말" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div class="preset-bar" aria-label="Quick presets">
+      <span class="preset-label" data-text="presetLabel">빠른 예시</span>
+      <div class="preset-actions">
+        <button id="presetSafe" type="button" class="pill-btn" data-text="presetSafe">안전 아파트</button>
+        <button id="presetRisky" type="button" class="pill-btn" data-text="presetRisky">위험 빌라 (126% 초과)</button>
+        <button id="presetBanjeonse" type="button" class="pill-btn" data-text="presetBanjeonse">반전세 소액임차</button>
+        <button id="resetBtn" type="button" class="pill-btn pill-muted" data-text="clear">초기화</button>
+      </div>
+    </div>
+
+    <div class="workspace-grid">
+      <section class="card inputs-card" aria-labelledby="inputsHeading">
+        <h1 id="inputsHeading" class="card-title" data-text="inputsTitle">매물 · 보증금 정보 (단위: 만원)</h1>
+
+        <div class="field">
+          <label for="regionSelect" data-text="regionLabel">지역 구분 (최우선변제 기준)</label>
+          <select id="regionSelect">
+            <option value="seoul" data-text="regionSeoul">서울특별시 (1억 6,500만 이하 → 최대 5,500만)</option>
+            <option value="metro_overcrowded" data-text="regionOvercrowded">수도권 과밀억제권역 · 세종 · 용인 · 화성 · 김포 (1억 4,500만 이하 → 최대 4,800만)</option>
+            <option value="metro_city" data-text="regionMetro">광역시(과밀·군 제외) · 안산 · 광주 · 파주 · 이천 · 평택 (8,500만 이하 → 최대 2,800만)</option>
+            <option value="other" data-text="regionOther">그 밖의 지역 (7,500만 이하 → 최대 2,500만)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <span class="field-label" data-text="basisLabel">주택 가격 산정 기준</span>
+          <div class="segmented" role="group" aria-label="Valuation basis">
+            <button id="basisMarket" type="button" class="seg-btn" aria-pressed="true" data-text="basisMarket">시세 · 실거래가</button>
+            <button id="basisOfficial" type="button" class="seg-btn" aria-pressed="false" data-text="basisOfficial">공시가격 (빌라 등 HUG 126%)</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="propertyValue" data-text="propertyValueLabel">주택 시세 또는 공시가격</label>
+            <span id="propertyValueFormatted" class="krw-preview" dir="ltr"></span>
+          </div>
+          <div class="input-wrap">
+            <input id="propertyValue" type="number" inputmode="numeric" min="0" step="100" value="32000">
+            <span class="unit-suffix" data-text="manwonUnit">만원</span>
+          </div>
+          <small class="field-hint" data-text="unitHint">만원 단위로 입력하세요 (예: 20,000 = 2억 원)</small>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="seniorMortgage" data-text="seniorMortgageLabel">선순위 근저당 채권최고액 + 선순위 보증금</label>
+            <span id="seniorMortgageFormatted" class="krw-preview" dir="ltr"></span>
+          </div>
+          <div class="input-wrap">
+            <input id="seniorMortgage" type="number" inputmode="numeric" min="0" step="100" value="4000">
+            <span class="unit-suffix" data-text="manwonUnit">만원</span>
+          </div>
+          <small class="field-hint" data-text="seniorMortgageHint">등기부등본 을구 채권최고액 기준 (대출 원금의 약 110~120%)</small>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="depositAmount" data-text="depositLabel">내 전세 · 월세 보증금</label>
+            <span id="depositAmountFormatted" class="krw-preview" dir="ltr"></span>
+          </div>
+          <div class="input-wrap">
+            <input id="depositAmount" type="number" inputmode="numeric" min="0" step="100" value="18000">
+            <span class="unit-suffix" data-text="manwonUnit">만원</span>
+          </div>
+        </div>
+
+        <div class="split-fields">
+          <div class="field">
+            <div class="label-row">
+              <label for="monthlyRent" data-text="monthlyRentLabel">월세 (반전세인 경우)</label>
+              <span id="monthlyRentFormatted" class="krw-preview" dir="ltr"></span>
+            </div>
+            <div class="input-wrap">
+              <input id="monthlyRent" type="number" inputmode="numeric" min="0" step="5" value="0">
+              <span class="unit-suffix" data-text="manwonUnit">만원</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="conversionRate" data-text="conversionRateLabel">전월세전환율 (%)</label>
+            <div class="input-wrap">
+              <input id="conversionRate" type="number" inputmode="decimal" min="0.5" max="20" step="0.1" value="5.0">
+              <span class="unit-suffix">%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="results-stack">
+        <section id="verdictCard" class="card verdict-card" aria-labelledby="verdictHeading" aria-live="polite">
+          <div class="verdict-top">
+            <div>
+              <span class="eyebrow" data-text="verdictTitle">안전도 진단 결과</span>
+              <div class="verdict-status-row">
+                <svg id="verdictIcon" class="status-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3 4 6.5v5.5c0 4.9 3.4 9.4 8 10.5 4.6-1.1 8-5.6 8-10.5V6.5L12 3Z"/>
+                  <path id="verdictGlyph" d="m9 12 2 2 4-4"/>
+                </svg>
+                <strong id="verdictBadge" class="verdict-badge">비교적 안전</strong>
+              </div>
+            </div>
+            <output id="totalRatioHero" class="hero-ratio" dir="ltr">68.8%</output>
+          </div>
+          <p id="verdictDesc" class="verdict-desc"></p>
+
+          <div class="meter-wrap" aria-hidden="true">
+            <div class="meter-track">
+              <div id="meterFill" class="meter-fill"></div>
+              <span class="tick tick-70" title="70%"></span>
+              <span class="tick tick-80" title="80%"></span>
+              <span class="tick tick-90" title="90%"></span>
+              <span class="tick tick-100" title="100%"></span>
+            </div>
+            <div class="meter-labels" dir="ltr">
+              <span>0%</span><span>70%</span><span>80%</span><span>90%</span><span>100%+</span>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-cell">
+              <span class="metric-label" data-text="metricTotalRatio">실질 부채비율 (선순위+보증금)</span>
+              <strong id="metricTotalRatioVal" class="metric-val" dir="ltr">-</strong>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label" data-text="metricPureRatio">순수 전세가율</span>
+              <strong id="metricPureRatioVal" class="metric-val" dir="ltr">-</strong>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label" data-text="metricRecognized">HUG 인정 주택가격</span>
+              <strong id="metricRecognizedVal" class="metric-val" dir="ltr">-</strong>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label" data-text="metricHugLimit">HUG 보증 가입 상한선</span>
+              <strong id="metricHugLimitVal" class="metric-val" dir="ltr">-</strong>
+              <small id="hugStatusTag" class="hug-tag">-</small>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label" data-text="metricAuction75">75% 낙찰 가정 시 예상 회수</span>
+              <strong id="metricAuction75Val" class="metric-val" dir="ltr">-</strong>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label" data-text="metricConverted">월세 포함 환산전세금</span>
+              <strong id="metricConvertedVal" class="metric-val" dir="ltr">-</strong>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <button id="copySummary" type="button" class="btn-primary">
+              <svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-text="copySummary">진단 요약 복사</span>
+            </button>
+            <button id="shareLink" type="button" class="btn-secondary">
+              <svg class="btn-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+              <span data-text="shareLink">설정 링크 공유</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="card priority-card" aria-labelledby="priorityHeading">
+          <div class="card-head-row">
+            <h2 id="priorityHeading" class="card-title" data-text="priorityTitle">소액임차인 최우선변제금 (주택임대차보호법)</h2>
+            <span id="priorityBadge" class="status-pill">-</span>
+          </div>
+          <div class="priority-grid">
+            <div class="metric-cell">
+              <span class="metric-label" data-text="priorityMaxProtect">최대 최우선변제금</span>
+              <strong id="priorityProtectedVal" class="metric-val" dir="ltr">-</strong>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label" data-text="priorityRegionCap">지역 보증금 상한</span>
+              <strong id="priorityRegionCapVal" class="metric-val" dir="ltr">-</strong>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label" data-text="priorityHalfCap">주택가액 1/2 상한</span>
+              <strong id="priorityHalfCapVal" class="metric-val" dir="ltr">-</strong>
+            </div>
+          </div>
+          <p class="rule-note" data-text="priorityRuleNote"></p>
+        </section>
+
+        <section class="card checklist-card" aria-labelledby="checklistHeading">
+          <div class="card-head-row">
+            <h2 id="checklistHeading" class="card-title" data-text="checklistTitle">계약 전·후 필수 안전 체크리스트</h2>
+            <span id="checklistProgress" class="progress-pill" dir="ltr">0 / 7</span>
+          </div>
+          <ul class="checklist-list">
+            <li><label class="chk-row"><input id="chk1" type="checkbox"><span data-text="chk1"></span></label></li>
+            <li><label class="chk-row"><input id="chk2" type="checkbox"><span data-text="chk2"></span></label></li>
+            <li><label class="chk-row"><input id="chk3" type="checkbox"><span data-text="chk3"></span></label></li>
+            <li><label class="chk-row"><input id="chk4" type="checkbox"><span data-text="chk4"></span></label></li>
+            <li><label class="chk-row"><input id="chk5" type="checkbox"><span data-text="chk5"></span></label></li>
+            <li><label class="chk-row"><input id="chk6" type="checkbox"><span data-text="chk6"></span></label></li>
+            <li><label class="chk-row"><input id="chk7" type="checkbox"><span data-text="chk7"></span></label></li>
+          </ul>
+        </section>
+
+        <aside class="disclaimer-box">
+          <strong data-text="disclaimerTitle">안내 및 법적 고지</strong>
+          <p data-text="disclaimerBody"></p>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">도움말</h2>
+      <button id="close" aria-label="닫기">×</button>
+    </form>
+
+    <div class="dialog-lang-row">
+      <label for="language" data-text="language">언어</label>
+      <select id="language" aria-label="언어"></select>
+    </div>
+
+    <div class="dialog-info-box">
+      <h3 data-text="helpFormulaTitle">계산 공식 및 기준</h3>
+      <p class="pre-line" data-text="helpFormulaDesc"></p>
+      <h3 data-text="disclaimerTitle">안내 및 법적 고지</h3>
+      <p data-text="disclaimerBody"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=kr-jeonse-guard&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// Class (A) KR-region-locked app: native Korean (ko) + English (en) UI per webapp-kit/languages.md exemption.
+const messages = {
+  "ko": {
+    "name": "한국어",
+    "appTitle": "전월세 깡통전세 안전점검",
+    "regionBadge": "KR 전용",
+    "betaBadge": "Beta",
+    "language": "언어",
+    "auto": "자동 감지",
+    "help": "도움말",
+    "close": "닫기",
+    "clear": "초기화",
+    "presetLabel": "빠른 예시",
+    "presetSafe": "안전 아파트",
+    "presetRisky": "위험 빌라 (126% 초과)",
+    "presetBanjeonse": "반전세 소액임차",
+    "undo": "되돌리기",
+    "resetDone": "입력값과 체크리스트를 초기화했습니다.",
+    "inputsTitle": "매물 · 보증금 정보 (단위: 만원)",
+    "regionLabel": "지역 구분 (최우선변제 기준)",
+    "regionSeoul": "서울특별시 (1억 6,500만 이하 → 최대 5,500만)",
+    "regionOvercrowded": "수도권 과밀억제권역 · 세종 · 용인 · 화성 · 김포 (1억 4,500만 이하 → 최대 4,800만)",
+    "regionMetro": "광역시(과밀·군 제외) · 안산 · 광주 · 파주 · 이천 · 평택 (8,500만 이하 → 최대 2,800만)",
+    "regionOther": "그 밖의 지역 (7,500만 이하 → 최대 2,500만)",
+    "basisLabel": "주택 가격 산정 기준",
+    "basisMarket": "시세 · 실거래가",
+    "basisOfficial": "공시가격 (빌라 등 HUG 126%)",
+    "propertyValueLabel": "주택 시세 또는 공시가격",
+    "seniorMortgageLabel": "선순위 근저당 채권최고액 + 선순위 보증금",
+    "seniorMortgageHint": "등기부등본 을구 채권최고액 기준 (대출 원금의 약 110~120%)",
+    "depositLabel": "내 전세 · 월세 보증금",
+    "monthlyRentLabel": "월세 (반전세인 경우)",
+    "conversionRateLabel": "전월세전환율 (%)",
+    "unitHint": "만원 단위로 입력하세요 (예: 20,000 = 2억 원)",
+    "verdictTitle": "안전도 진단 결과",
+    "verdictEmpty": "가격과 보증금을 입력하세요",
+    "verdictEmptyDesc": "주택 가격과 보증금을 입력하면 전세가율·HUG 보증한도·최우선변제금을 즉시 계산합니다.",
+    "verdictSafe": "비교적 안전",
+    "verdictSafeDesc": "선순위 채권과 보증금 합계가 인정 주택가격의 70% 이하이며 HUG 보증 기준 이내입니다.",
+    "verdictCaution": "주의 필요 (70~80%)",
+    "verdictCautionDesc": "전세가율이 70%를 넘어 시세 하락 시 위험할 수 있습니다. 등기·체납·보증보험을 꼼꼼히 확인하세요.",
+    "verdictHigh": "위험 · 깡통전세 경고",
+    "verdictHighDesc": "총 부채비율이 80%를 초과하거나 HUG 보증보험 가입 한도를 넘었습니다. 계약을 재검토하세요.",
+    "verdictCritical": "매우 위험 · 깡통전세 가능성 높음",
+    "verdictCriticalDesc": "선순위 채권+보증금이 인정 주택가격의 90% 또는 100%를 초과해 경매 시 보증금 손실 위험이 큽니다.",
+    "metricTotalRatio": "실질 부채비율 (선순위+보증금)",
+    "metricPureRatio": "순수 전세가율",
+    "metricHugLimit": "HUG 보증 가입 상한선",
+    "metricRecognized": "HUG 인정 주택가격",
+    "metricAuction75": "75% 낙찰 가정 시 예상 회수",
+    "metricConverted": "월세 포함 환산전세금",
+    "hugPass": "한도 이내 (가입 검토 가능)",
+    "hugFail": "한도 초과 (보증 거절 위험)",
+    "priorityTitle": "소액임차인 최우선변제금 (주택임대차보호법)",
+    "priorityEligible": "소액임차인 기준 충족",
+    "priorityIneligible": "소액임차인 보증금 한도 초과",
+    "priorityMaxProtect": "최대 최우선변제금",
+    "priorityHalfCap": "주택가액 1/2 상한",
+    "priorityRegionCap": "지역 보증금 상한",
+    "priorityRuleNote": "※ 기준일은 계약일이 아닌 '최선순위 담보물권(근저당 등) 설정일' 법령이며, 대항요건(전입신고+인도) 및 배당요구가 필수입니다. 월세는 소액임차인 보증금 판정에 합산하지 않습니다.",
+    "checklistTitle": "계약 전·후 필수 안전 체크리스트",
+    "checklistProgress": "{done} / {total} 완료",
+    "chk1": "등기부등본(갑구·을구) 당일 직접 열람 — 소유자 일치, 압류·가압류·신탁·근저당 확인",
+    "chk2": "건축물대장 확인 — 위반건축물·근린생활시설 불법 용도변경 여부 (위반 시 보증보험 불가)",
+    "chk3": "임대인 미납 국세·지방세 열람 및 완납증명서 확인",
+    "chk4": "특약 기재: '전세보증보험 가입 불가 시 계약 무효 및 보증금 전액 즉시 반환'",
+    "chk5": "잔금 당일 등기부등본 재열람 — 당일 신규 근저당 설정 여부 확인",
+    "chk6": "입주(점유) 및 주민센터·정부24 전입신고 즉시 완료 (대항력 익일 0시 발생)",
+    "chk7": "확정일자 부여 완료 (주민센터 또는 인터넷등기소) + 보증보험 가입 신청",
+    "copySummary": "진단 요약 복사",
+    "shareLink": "설정 링크 공유",
+    "copiedToast": "진단 요약을 클립보드에 복사했습니다.",
+    "sharedToast": "공유 링크를 클립보드에 복사했습니다.",
+    "copyFailedToast": "복사할 수 없습니다. 브라우저 권한을 확인하세요.",
+    "disclaimerTitle": "안내 및 법적 고지",
+    "disclaimerBody": "본 도구는 100% 브라우저 본기(로컬)에서 계산되며 어떠한 금액·정보도 서버로 전송하지 않습니다. 결과는 2023.02.21 개정(2026년 현행) 주택임대차보호법 시행령 및 HUG 보증기준에 따른 참고용 시뮬레이션이며, 정식 법률·세무·중개 자문이 아닙니다.",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "helpFormulaTitle": "계산 공식 및 기준 (대한민국 전용)",
+    "helpFormulaDesc": "1) 실질 부채비율 = (선순위 채권최고액 + 내 보증금) ÷ 인정 주택가격. 공시가격 선택 시 HUG 126% 룰(공시가격 × 140% × 90%)을 함께 판정합니다.\n2) 최우선변제금 = 주택임대차보호법 시행령(2023.02.21 개정~현행) 지역별 보증금 상한 및 최대 보호금(주택가액 1/2 한도). 단, 최선순위 근저당 설정일 기준 법령을 적용받으므로 등기부등본 날짜를 반드시 확인하세요.",
+    "manwonUnit": "만원",
+    "eokUnit": "억",
+    "wonUnit": "원"
+  },
+  "en": {
+    "name": "English",
+    "appTitle": "Korea Jeonse Safety Guard",
+    "regionBadge": "KR Only",
+    "betaBadge": "Beta",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "clear": "Reset",
+    "presetLabel": "Quick Presets",
+    "presetSafe": "Safe Apt",
+    "presetRisky": "Risky Villa (>126%)",
+    "presetBanjeonse": "Banjeonse Small Deposit",
+    "undo": "Undo",
+    "resetDone": "Inputs and checklist reset.",
+    "inputsTitle": "Property & Deposit (Unit: 10,000 KRW / 만원)",
+    "regionLabel": "Region (Super-Priority Repayment Tier)",
+    "regionSeoul": "Seoul (Deposit ≤ 165M KRW → Max 55M protected)",
+    "regionOvercrowded": "Seoul Metro Overcrowded / Sejong / Yongin / Hwaseong / Gimpo (≤ 145M → Max 48M)",
+    "regionMetro": "Metro Cities (non-overcrowded) / Ansan / Gwangju / Paju / Icheon / Pyeongtaek (≤ 85M → Max 28M)",
+    "regionOther": "Other Regions in Korea (Deposit ≤ 75M → Max 25M)",
+    "basisLabel": "Valuation Basis",
+    "basisMarket": "Market / KB Price",
+    "basisOfficial": "Official Price (공시가격 · HUG 126%)",
+    "propertyValueLabel": "Property Value (Market or Official)",
+    "seniorMortgageLabel": "Senior Mortgage Max Claim (채권최고액) + Prior Deposits",
+    "seniorMortgageHint": "Check Section B (을구) of the property registry; usually 110–120% of loan principal.",
+    "depositLabel": "Your Lease Deposit (보증금)",
+    "monthlyRentLabel": "Monthly Rent (optional, Banjeonse)",
+    "conversionRateLabel": "Jeonse-to-Rent Rate (%)",
+    "unitHint": "Enter in 만원 (10,000 KRW units; e.g., 20,000 = 200M KRW)",
+    "verdictTitle": "Safety Audit Result",
+    "verdictEmpty": "Enter property value and deposit",
+    "verdictEmptyDesc": "Enter values to check Jeonse risk ratio, HUG guarantee eligibility, and super-priority protection.",
+    "verdictSafe": "Relatively Safe",
+    "verdictSafeDesc": "Combined senior debt and your deposit are within 70% of recognized value and inside HUG guarantee limits.",
+    "verdictCaution": "Caution (70–80%)",
+    "verdictCautionDesc": "Debt ratio exceeds 70%. Verify registry liens, landlord tax arrears, and HUG deposit insurance.",
+    "verdictHigh": "High Risk · Kkangtong Warning",
+    "verdictHighDesc": "Combined ratio exceeds 80% or breaches the HUG guarantee ceiling. Reconsider before signing.",
+    "verdictCritical": "Critical Risk · Likely Kkangtong Jeonse",
+    "verdictCriticalDesc": "Combined claims exceed 90–100% of recognized value. High chance of deposit loss in foreclosure.",
+    "metricTotalRatio": "Combined Debt Ratio (Senior + Deposit)",
+    "metricPureRatio": "Pure Deposit-to-Value Ratio",
+    "metricHugLimit": "HUG Guarantee Ceiling",
+    "metricRecognized": "HUG Recognized Value",
+    "metricAuction75": "Est. Recovery at 75% Auction",
+    "metricConverted": "Converted Jeonse Equivalent",
+    "hugPass": "Within Ceiling (Check Eligibility)",
+    "hugFail": "Exceeds Ceiling (Likely Rejected)",
+    "priorityTitle": "Small-Tenant Super-Priority Repayment (최우선변제금)",
+    "priorityEligible": "Within Small-Tenant Deposit Cap",
+    "priorityIneligible": "Exceeds Regional Deposit Cap",
+    "priorityMaxProtect": "Max Protected Amount",
+    "priorityHalfCap": "1/2 Property Value Statutory Cap",
+    "priorityRegionCap": "Regional Deposit Cap",
+    "priorityRuleNote": "Note: Eligibility follows the date of the earliest senior mortgage (선순위 담보물권 설정일), not the lease signing date. Move-in, residence registration (전입신고), and auction claim filing are mandatory. Monthly rent is excluded from deposit cap checks.",
+    "checklistTitle": "Pre-Signing & Move-In Checklist",
+    "checklistProgress": "{done} / {total} completed",
+    "chk1": "Pull fresh Property Registry (등기부등본) on signing day: verify owner ID, seizures, trusts, mortgages",
+    "chk2": "Check Building Ledger (건축물대장): confirm residential legality (illegal units fail HUG insurance)",
+    "chk3": "Verify landlord's national & local tax clearance (미납국세·지방세 열람)",
+    "chk4": "Add special clause: contract void & full refund if deposit return insurance (보증보험) is denied",
+    "chk5": "Re-pull Property Registry on balance payment day to catch same-day mortgages",
+    "chk6": "Move in & complete Residence Registration (전입신고) immediately (takes effect at 00:00 next day)",
+    "chk7": "Obtain Fixed Date stamp (확정일자) at community center / IROS & apply for HUG insurance",
+    "copySummary": "Copy Audit Summary",
+    "shareLink": "Share Scenario Link",
+    "copiedToast": "Audit summary copied to clipboard.",
+    "sharedToast": "Scenario link copied to clipboard.",
+    "copyFailedToast": "Unable to copy. Please check browser permissions.",
+    "disclaimerTitle": "Disclaimer & Legal Basis",
+    "disclaimerBody": "All calculations run 100% locally in your browser with zero data uploaded. Results are reference estimates under Korea's Housing Lease Protection Act Enforcement Decree (amended 2023-02-21, current through 2026) and HUG 126% guidelines, not formal legal or financial advice.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "helpFormulaTitle": "Formulas & Korea Statutory Constants",
+    "helpFormulaDesc": "1) Combined Ratio = (Senior Claims + Deposit) ÷ Recognized Value. For Official Price (공시가격), HUG recognizes 140% and caps insured deposits at 90% of that = 126% of Official Price.\n2) Super-Priority Repayment (최우선변제금) follows the 2023-02-21 Enforcement Decree brackets, capped at 50% of property auction value and governed by the earliest senior mortgage registration date.",
+    "manwonUnit": "만원",
+    "eokUnit": "억",
+    "wonUnit": "KRW"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'ko') return 'ko';
+  if (base === 'en') return 'en';
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const LANG_STORAGE_KEY = 'kr-jeonse-guard.language';
+const STATE_STORAGE_KEY = 'kr-jeonse-guard.state.v1';
+const CHK_IDS = ['chk1', 'chk2', 'chk3', 'chk4', 'chk5', 'chk6', 'chk7'];
+
+// Housing Lease Protection Act Enforcement Decree (effective 2023-02-21, current through 2026)
+// Amounts in 만원 (10,000 KRW).
+const PRIORITY_TIERS = {
+  seoul: { depositCap: 16500, maxRepayment: 5500, labelKey: 'regionSeoul' },
+  metro_overcrowded: { depositCap: 14500, maxRepayment: 4800, labelKey: 'regionOvercrowded' },
+  metro_city: { depositCap: 8500, maxRepayment: 2800, labelKey: 'regionMetro' },
+  other: { depositCap: 7500, maxRepayment: 2500, labelKey: 'regionOther' }
+};
+
+const PRESETS = {
+  safe: {
+    region: 'seoul',
+    basis: 'market',
+    propertyValue: 50000,
+    seniorMortgage: 5000,
+    depositAmount: 26000,
+    monthlyRent: 0,
+    conversionRate: 5.0
+  },
+  risky: {
+    region: 'metro_overcrowded',
+    basis: 'official',
+    propertyValue: 18000,
+    seniorMortgage: 6000,
+    depositAmount: 19500,
+    monthlyRent: 0,
+    conversionRate: 5.0
+  },
+  banjeonse: {
+    region: 'seoul',
+    basis: 'market',
+    propertyValue: 35000,
+    seniorMortgage: 8000,
+    depositAmount: 12000,
+    monthlyRent: 65,
+    conversionRate: 5.0
+  }
+};
+
+const DEFAULT_STATE = {
+  schemaVersion: 1,
+  region: 'seoul',
+  basis: 'market',
+  propertyValue: 32000,
+  seniorMortgage: 4000,
+  depositAmount: 18000,
+  monthlyRent: 0,
+  conversionRate: 5.0,
+  checklist: { chk1: false, chk2: false, chk3: false, chk4: false, chk5: false, chk6: false, chk7: false }
+};
+
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+let toastTimer = 0;
+let undoSnapshot = null;
+
+function currentLang() {
+  return messages[document.documentElement.lang] ? document.documentElement.lang : 'en';
+}
+
+function showToast(message, options = {}) {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  const durationMs = options.durationMs ?? 1800;
+  toast.replaceChildren();
+  const msgSpan = document.createElement('span');
+  msgSpan.textContent = String(message ?? '');
+  toast.append(msgSpan);
+  if (typeof options.onUndo === 'function') {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-undo-btn';
+    btn.textContent = messages[currentLang()].undo;
+    btn.onclick = () => {
+      options.onUndo();
+      hideToast();
+    };
+    toast.append(btn);
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(hideToast, durationMs);
+}
+
+function hideToast() {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toast.classList.remove('show');
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(LANG_STORAGE_KEY)); } catch {}
+el('version').textContent = RELEASE + ' · Beta';
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function cloneState(src) {
+  return {
+    schemaVersion: 1,
+    region: Object.hasOwn(PRIORITY_TIERS, src.region) ? src.region : DEFAULT_STATE.region,
+    basis: src.basis === 'official' ? 'official' : 'market',
+    propertyValue: clampNum(src.propertyValue, 0, 10000000, DEFAULT_STATE.propertyValue),
+    seniorMortgage: clampNum(src.seniorMortgage, 0, 10000000, DEFAULT_STATE.seniorMortgage),
+    depositAmount: clampNum(src.depositAmount, 0, 10000000, DEFAULT_STATE.depositAmount),
+    monthlyRent: clampNum(src.monthlyRent, 0, 100000, DEFAULT_STATE.monthlyRent),
+    conversionRate: clampNum(src.conversionRate, 0.5, 20, DEFAULT_STATE.conversionRate),
+    checklist: Object.fromEntries(CHK_IDS.map(id => [id, Boolean(src.checklist?.[id])]))
+  };
+}
+
+function clampNum(v, min, max, fallback) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, n));
+}
+
+function loadState() {
+  let state = cloneState(DEFAULT_STATE);
+  try {
+    const raw = localStorage.getItem(STATE_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        state = cloneState(parsed);
+      }
+    }
+  } catch {}
+  // Hash parameters override initial scenario for link sharing (hash is never sent to servers)
+  if (location.hash && location.hash.length > 1) {
+    const hp = new URLSearchParams(location.hash.slice(1));
+    if (hp.has('region') && Object.hasOwn(PRIORITY_TIERS, hp.get('region'))) state.region = hp.get('region');
+    if (hp.has('basis')) state.basis = hp.get('basis') === 'official' ? 'official' : 'market';
+    if (hp.has('val')) state.propertyValue = clampNum(hp.get('val'), 0, 10000000, state.propertyValue);
+    if (hp.has('mort')) state.seniorMortgage = clampNum(hp.get('mort'), 0, 10000000, state.seniorMortgage);
+    if (hp.has('dep')) state.depositAmount = clampNum(hp.get('dep'), 0, 10000000, state.depositAmount);
+    if (hp.has('rent')) state.monthlyRent = clampNum(hp.get('rent'), 0, 100000, state.monthlyRent);
+    if (hp.has('rate')) state.conversionRate = clampNum(hp.get('rate'), 0.5, 20, state.conversionRate);
+  }
+  return state;
+}
+
+let state = loadState();
+
+function saveState() {
+  try {
+    localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(state));
+  } catch {}
+}
+
+function hasUnsavedChanges() {
+  return false;
+}
+
+function formatManwon(amount, lang) {
+  const n = Math.round(Number(amount) || 0);
+  const eok = Math.floor(n / 10000);
+  const rem = n % 10000;
+  if (lang === 'ko') {
+    if (eok > 0 && rem > 0) return `${eok.toLocaleString('ko-KR')}억 ${rem.toLocaleString('ko-KR')}만원`;
+    if (eok > 0) return `${eok.toLocaleString('ko-KR')}억 원`;
+    return `${n.toLocaleString('ko-KR')}만원`;
+  }
+  const million = n / 100;
+  return `${n.toLocaleString('en-US')} 만원 (${million.toLocaleString('en-US', { maximumFractionDigits: 1 })}M KRW)`;
+}
+
+function computeAudit(s) {
+  const prop = Math.max(0, Number(s.propertyValue) || 0);
+  const mort = Math.max(0, Number(s.seniorMortgage) || 0);
+  const dep = Math.max(0, Number(s.depositAmount) || 0);
+  const rent = Math.max(0, Number(s.monthlyRent) || 0);
+  const rate = clampNum(s.conversionRate, 0.5, 20, 5.0);
+
+  const recognizedValue = s.basis === 'official' ? prop * 1.4 : prop;
+  const hugCeiling = s.basis === 'official' ? prop * 1.26 : prop * 0.9;
+  const totalClaim = mort + dep;
+  const totalRatio = recognizedValue > 0 ? (totalClaim / recognizedValue) * 100 : 0;
+  const pureRatio = recognizedValue > 0 ? (dep / recognizedValue) * 100 : 0;
+  const hugPass = prop > 0 && dep > 0 ? totalClaim <= hugCeiling : null;
+
+  const auction75Total = recognizedValue * 0.75;
+  const auction75Recoverable = Math.max(0, Math.min(dep, auction75Total - mort));
+
+  const convertedJeonse = rent > 0 ? dep + (rent * 12) / (rate / 100) : dep;
+
+  const tier = PRIORITY_TIERS[s.region] || PRIORITY_TIERS.seoul;
+  const halfCap = recognizedValue * 0.5;
+  const eligible = dep > 0 && dep <= tier.depositCap;
+  const maxProtected = eligible ? Math.min(tier.maxRepayment, dep, halfCap) : 0;
+
+  let level = 'empty';
+  if (prop > 0 && dep > 0) {
+    if (totalRatio > 100) level = 'critical';
+    else if (totalRatio > 90 || hugPass === false || totalRatio > 80) level = 'high';
+    else if (totalRatio > 70) level = 'caution';
+    else level = 'safe';
+  }
+
+  return {
+    prop, mort, dep, rent, rate,
+    recognizedValue, hugCeiling, totalClaim,
+    totalRatio, pureRatio, hugPass,
+    auction75Recoverable, convertedJeonse,
+    tier, halfCap, eligible, maxProtected, level
+  };
+}
+
+function syncInputsFromState() {
+  el('regionSelect').value = state.region;
+  el('basisMarket').setAttribute('aria-pressed', String(state.basis === 'market'));
+  el('basisOfficial').setAttribute('aria-pressed', String(state.basis === 'official'));
+  el('propertyValue').value = String(state.propertyValue);
+  el('seniorMortgage').value = String(state.seniorMortgage);
+  el('depositAmount').value = String(state.depositAmount);
+  el('monthlyRent').value = String(state.monthlyRent);
+  el('conversionRate').value = String(state.conversionRate);
+  for (const id of CHK_IDS) {
+    el(id).checked = Boolean(state.checklist[id]);
+  }
+}
+
+function renderAudit() {
+  const lang = currentLang();
+  const t = messages[lang];
+  const r = computeAudit(state);
+
+  el('propertyValueFormatted').textContent = formatManwon(r.prop, lang);
+  el('seniorMortgageFormatted').textContent = formatManwon(r.mort, lang);
+  el('depositAmountFormatted').textContent = formatManwon(r.dep, lang);
+  el('monthlyRentFormatted').textContent = r.rent > 0 ? formatManwon(r.rent, lang) : '0';
+
+  const card = el('verdictCard');
+  card.dataset.level = r.level;
+
+  const badgeMap = {
+    empty: ['verdictEmpty', 'verdictEmptyDesc'],
+    safe: ['verdictSafe', 'verdictSafeDesc'],
+    caution: ['verdictCaution', 'verdictCautionDesc'],
+    high: ['verdictHigh', 'verdictHighDesc'],
+    critical: ['verdictCritical', 'verdictCriticalDesc']
+  };
+  const [bKey, dKey] = badgeMap[r.level];
+  el('verdictBadge').textContent = t[bKey];
+  el('verdictDesc').textContent = t[dKey];
+
+  const glyph = el('verdictGlyph');
+  if (r.level === 'safe') glyph.setAttribute('d', 'm9 12 2 2 4-4');
+  else if (r.level === 'caution') glyph.setAttribute('d', 'M12 8v5m0 3h.01');
+  else glyph.setAttribute('d', 'm9.5 9.5 5 5m0-5-5 5');
+
+  el('totalRatioHero').textContent = r.prop > 0 && r.dep > 0 ? r.totalRatio.toFixed(1) + '%' : '—';
+  const fillPct = r.prop > 0 && r.dep > 0 ? Math.min(100, (r.totalRatio / 120) * 100) : 0;
+  el('meterFill').style.width = fillPct.toFixed(1) + '%';
+
+  el('metricTotalRatioVal').textContent = r.prop > 0 ? r.totalRatio.toFixed(1) + '%' : '—';
+  el('metricPureRatioVal').textContent = r.prop > 0 ? r.pureRatio.toFixed(1) + '%' : '—';
+  el('metricRecognizedVal').textContent = r.prop > 0 ? formatManwon(r.recognizedValue, lang) : '—';
+  el('metricHugLimitVal').textContent = r.prop > 0 ? formatManwon(r.hugCeiling, lang) : '—';
+
+  const hugTag = el('hugStatusTag');
+  if (r.hugPass === null) {
+    hugTag.textContent = '—';
+    hugTag.removeAttribute('data-ok');
+  } else {
+    hugTag.textContent = r.hugPass ? t.hugPass : t.hugFail;
+    hugTag.dataset.ok = String(r.hugPass);
+  }
+
+  el('metricAuction75Val').textContent = r.prop > 0 && r.dep > 0 ? formatManwon(r.auction75Recoverable, lang) : '—';
+  el('metricConvertedVal').textContent = r.rent > 0 ? formatManwon(r.convertedJeonse, lang) : '—';
+
+  const pBadge = el('priorityBadge');
+  if (r.dep <= 0) {
+    pBadge.textContent = '—';
+    pBadge.removeAttribute('data-eligible');
+  } else {
+    pBadge.textContent = r.eligible ? t.priorityEligible : t.priorityIneligible;
+    pBadge.dataset.eligible = String(r.eligible);
+  }
+
+  el('priorityProtectedVal').textContent = r.dep > 0 ? formatManwon(r.maxProtected, lang) : '—';
+  el('priorityRegionCapVal').textContent = formatManwon(r.tier.depositCap, lang);
+  el('priorityHalfCapVal').textContent = r.prop > 0 ? formatManwon(r.halfCap, lang) : '—';
+
+  const doneCount = CHK_IDS.filter(id => state.checklist[id]).length;
+  el('checklistProgress').textContent = t.checklistProgress
+    .replace('{done}', String(doneCount))
+    .replace('{total}', String(CHK_IDS.length));
+}
+
+function translate() {
+  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  const t = messages[code] || messages.en;
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (t[key]) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'kr-jeonse-guard', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  renderAudit();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(LANG_STORAGE_KEY, choice);
+    else localStorage.removeItem(LANG_STORAGE_KEY);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+function bindNumericInput(id, key, min, max, fallback) {
+  const input = el(id);
+  const handler = () => {
+    const val = input.value === '' ? 0 : Number(input.value);
+    state[key] = clampNum(val, min, max, fallback);
+    saveState();
+    renderAudit();
+  };
+  input.addEventListener('input', handler);
+  input.addEventListener('change', () => {
+    input.value = String(state[key]);
+  });
+}
+
+el('regionSelect').addEventListener('change', () => {
+  const v = el('regionSelect').value;
+  if (Object.hasOwn(PRIORITY_TIERS, v)) {
+    state.region = v;
+    saveState();
+    renderAudit();
+  }
+});
+
+el('basisMarket').onclick = () => {
+  state.basis = 'market';
+  syncInputsFromState();
+  saveState();
+  renderAudit();
+};
+
+el('basisOfficial').onclick = () => {
+  state.basis = 'official';
+  syncInputsFromState();
+  saveState();
+  renderAudit();
+};
+
+bindNumericInput('propertyValue', 'propertyValue', 0, 10000000, 0);
+bindNumericInput('seniorMortgage', 'seniorMortgage', 0, 10000000, 0);
+bindNumericInput('depositAmount', 'depositAmount', 0, 10000000, 0);
+bindNumericInput('monthlyRent', 'monthlyRent', 0, 100000, 0);
+bindNumericInput('conversionRate', 'conversionRate', 0.5, 20, 5.0);
+
+for (const id of CHK_IDS) {
+  el(id).addEventListener('change', () => {
+    state.checklist[id] = el(id).checked;
+    saveState();
+    renderAudit();
+  });
+}
+
+function applyPreset(key) {
+  const p = PRESETS[key];
+  if (!p) return;
+  state = { ...state, ...p, checklist: { ...state.checklist } };
+  syncInputsFromState();
+  saveState();
+  renderAudit();
+}
+
+el('presetSafe').onclick = () => applyPreset('safe');
+el('presetRisky').onclick = () => applyPreset('risky');
+el('presetBanjeonse').onclick = () => applyPreset('banjeonse');
+
+el('resetBtn').onclick = () => {
+  undoSnapshot = cloneState(state);
+  state = cloneState({
+    ...DEFAULT_STATE,
+    propertyValue: 0,
+    seniorMortgage: 0,
+    depositAmount: 0,
+    monthlyRent: 0
+  });
+  syncInputsFromState();
+  saveState();
+  renderAudit();
+  showToast(messages[currentLang()].resetDone, {
+    durationMs: 4200,
+    onUndo: () => {
+      if (!undoSnapshot) return;
+      state = cloneState(undoSnapshot);
+      undoSnapshot = null;
+      syncInputsFromState();
+      saveState();
+      renderAudit();
+    }
+  });
+};
+
+async function copyTextSafe(text) {
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {}
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function buildSummaryText() {
+  const lang = currentLang();
+  const t = messages[lang];
+  const r = computeAudit(state);
+  const doneCount = CHK_IDS.filter(id => state.checklist[id]).length;
+  const lines = [
+    `[${t.appTitle}] (${RELEASE})`,
+    `${t.regionLabel}: ${t[r.tier.labelKey]}`,
+    `${t.propertyValueLabel}: ${formatManwon(r.prop, lang)} (${state.basis === 'official' ? t.basisOfficial : t.basisMarket})`,
+    `${t.seniorMortgageLabel}: ${formatManwon(r.mort, lang)}`,
+    `${t.depositLabel}: ${formatManwon(r.dep, lang)}` + (r.rent > 0 ? ` / ${t.monthlyRentLabel}: ${formatManwon(r.rent, lang)}` : ''),
+    `${t.verdictTitle}: ${el('verdictBadge').textContent} (${el('totalRatioHero').textContent})`,
+    `${t.metricHugLimit}: ${formatManwon(r.hugCeiling, lang)} — ${el('hugStatusTag').textContent}`,
+    `${t.priorityTitle}: ${el('priorityBadge').textContent} (${formatManwon(r.maxProtected, lang)})`,
+    `${t.checklistTitle}: ${doneCount}/${CHK_IDS.length}`
+  ];
+  return lines.join('\n');
+}
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const ok = await copyTextSafe(buildSummaryText());
+  showToast(ok ? t.copiedToast : t.copyFailedToast);
+};
+
+el('shareLink').onclick = async () => {
+  const t = messages[currentLang()];
+  const base = location.protocol === 'file:'
+    ? 'https://peterkuo.github.io/kr-jeonse-guard/'
+    : location.origin + location.pathname;
+  const hp = new URLSearchParams({
+    region: state.region,
+    basis: state.basis,
+    val: String(state.propertyValue),
+    mort: String(state.seniorMortgage),
+    dep: String(state.depositAmount),
+    rent: String(state.monthlyRent),
+    rate: String(state.conversionRate)
+  });
+  const shareUrl = `${base}?lang=${currentLang()}#${hp.toString()}`;
+  if (typeof navigator.share === 'function' && location.protocol !== 'file:') {
+    try {
+      await navigator.share({ title: t.appTitle, url: shareUrl });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  const ok = await copyTextSafe(shareUrl);
+  showToast(ok ? t.sharedToast : t.copyFailedToast);
+};
+
+window.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !dialog.open) {
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Please reset or reload.', { durationMs: 3500 });
+});
+
+syncInputsFromState();
+translate();
+</script>
+</body>
+</html>
