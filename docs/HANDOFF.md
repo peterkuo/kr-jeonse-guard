@@ -80,3 +80,11 @@ if ($LASTEXITCODE -eq 0) {
 
 - Beta 期依 `(A)` 類豁免僅提供 `ko` + `en` UI；轉正前可視需要擴充全 18 語系 UI 並移除 `Beta` 標記。
 - 預設以使用者填入之 시세／공시가격與 채권최고액 試算，不連線查詢外部實價登錄或 인터넷등기소 API。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T08:46:16.381Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/kr-jeonse-guard（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/kr-jeonse-guard/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs kr-jeonse-guard --sync --queue` 投遞至 `webApps` 待合批收錄。
