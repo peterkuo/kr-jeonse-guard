@@ -46,9 +46,26 @@ node tools/preview.mjs
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
 
-- **儲存庫**：`peterkuo/kr-jeonse-guard`（Public，分支 `main`）
+- **目標儲存庫**：`peterkuo/kr-jeonse-guard`（Public，分支 `main`）
 - **GitHub Pages**：`main` 根目錄（`/`），正式網址 `https://peterkuo.github.io/kr-jeonse-guard/`
 - **瀏覽統計**：GoatCounter 固定路徑 `/kr-jeonse-guard/`（僅正式站線上頂層開啟計數）。
+- **目前推送狀態（受 GitHub 建倉速率限制暫停）**：
+  - 本機 `main` 已完成乾淨提交並通過全數驗收（`verify.mjs` 19/19、`stability-lint.mjs --strict` 0/0、`stability-smoke.mjs` 5/5、無頭 Edge CDP 深測 PASS）。
+  - 執行 `gh repo create` 時遭遇 GitHub GraphQL 限制：`You have created too many repositories, too quickly. (createRepository)`，已透過 `gh-throttle.mjs cooldown 1800` 登記全域冷卻至 **`2026-12-26T04:30:53.566Z`**（12:30:53+08:00），本機未保留半成品遠端。
+- **冷卻結束後一鍵補推與入列指令**（PowerShell，請先確認 `gh-throttle.mjs status` 為 `allowed: true`）：
+
+```powershell
+Set-Location C:\projects\webApp\kr-jeonse-guard
+node ..\webapp-kit\tools\gh-throttle.mjs acquire --wait 90 --owner kr-jeonse-guard-resume
+if ($LASTEXITCODE -eq 0) {
+  gh repo create peterkuo/kr-jeonse-guard --public --description "Korea Jeonse & Banjeonse deposit safety audit tool (100% offline, KR region-locked)" --homepage "https://peterkuo.github.io/kr-jeonse-guard/" --source . --remote origin --push
+  if ($LASTEXITCODE -eq 0) {
+    gh api -X POST repos/peterkuo/kr-jeonse-guard/pages -f source[branch]=main -f source[path]=/
+    node ..\webapp-kit\tools\publish-app.mjs kr-jeonse-guard --publish --queue
+    node ..\webapp-kit\tools\catalog.mjs --refresh
+  }
+}
+```
 
 ## 已測項目與結果、實機待測項目
 
