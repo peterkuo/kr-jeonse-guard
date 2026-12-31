@@ -109,7 +109,8 @@ const messages = {
     "validationBlocked": "입력값 오류를 수정해야 결과를 계산합니다.",
     "manwonUnit": "만원",
     "eokUnit": "억",
-    "wonUnit": "원"
+    "wonUnit": "원",
+    "shareApp": "이 앱 공유하기"
   },
   "en": {
     "name": "English",
@@ -218,7 +219,8 @@ const messages = {
     "validationBlocked": "Fix the highlighted input error to resume calculation.",
     "manwonUnit": "만원",
     "eokUnit": "억",
-    "wonUnit": "KRW"
+    "wonUnit": "KRW",
+    "shareApp": "Share this app"
   }
 };
 
