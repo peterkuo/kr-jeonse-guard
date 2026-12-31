@@ -4,15 +4,47 @@ const el = id => document.getElementById(id);
 const LANG_STORAGE_KEY = 'kr-jeonse-guard.language';
 const STATE_STORAGE_KEY = 'kr-jeonse-guard.state.v1';
 const CHK_IDS = ['chk1', 'chk2', 'chk3', 'chk4', 'chk5', 'chk6', 'chk7'];
+const DEFAULT_EVAL_DATE = '2026-06-01';
 
-// Housing Lease Protection Act Enforcement Decree (effective 2023-02-21, current through 2026)
-// Amounts in 만원 (10,000 KRW).
-const PRIORITY_TIERS = {
-  seoul: { depositCap: 16500, maxRepayment: 5500, labelKey: 'regionSeoul' },
-  metro_overcrowded: { depositCap: 14500, maxRepayment: 4800, labelKey: 'regionOvercrowded' },
-  metro_city: { depositCap: 8500, maxRepayment: 2800, labelKey: 'regionMetro' },
-  other: { depositCap: 7500, maxRepayment: 2500, labelKey: 'regionOther' }
+const CK = typeof CalculatorKit !== 'undefined' ? CalculatorKit : null;
+const DESC = typeof CalculatorDescriptor !== 'undefined' ? CalculatorDescriptor : null;
+if (!CK || !DESC) {
+  throw new Error('kr-jeonse-guard: calc-kit.js and calc-descriptor.js must load before app.js');
+}
+
+const calcEngine = CK.createCalculatorEngine(DESC);
+const _descLaw = DESC.LAW_META;
+
+// Canonical statutory metadata sourced directly from compiled CalculatorDescriptor (R130/R196).
+const LAW_META = Object.freeze({
+  region: _descLaw.region,
+  taxYear: _descLaw.taxYear,
+  effectiveFrom: _descLaw.effectiveFrom,
+  effectiveTo: _descLaw.effectiveTo,
+  reviewDue: _descLaw.reviewDue,
+  authority: _descLaw.authority,
+  officialUrl: _descLaw.officialUrl,
+  timeZone: _descLaw.timeZone
+});
+
+const PRIORITY_TIERS_KRW = DESC.params['kr2026'].priorityTiers;
+const PRIORITY_LABEL_KEYS = {
+  seoul: 'regionSeoul',
+  metro_overcrowded: 'regionOvercrowded',
+  metro_city: 'regionMetro',
+  other: 'regionOther'
 };
+
+const PRIORITY_TIERS = Object.fromEntries(
+  Object.entries(PRIORITY_TIERS_KRW).map(([k, v]) => [
+    k,
+    {
+      depositCap: Number(BigInt(v.depositCapKrw) / 10000n),
+      maxRepayment: Number(BigInt(v.maxRepaymentKrw) / 10000n),
+      labelKey: PRIORITY_LABEL_KEYS[k] || 'regionOther'
+    }
+  ])
+);
 
 const PRESETS = {
   safe: {
@@ -55,6 +87,22 @@ const DEFAULT_STATE = {
   conversionRate: 5.0,
   checklist: { chk1: false, chk2: false, chk3: false, chk4: false, chk5: false, chk6: false, chk7: false }
 };
+
+const FIELD_INPUT_IDS = {
+  propertyValueKrw: { inputId: 'propertyValue', errorId: 'propertyValueError', maxLabel: '10,000,000 만원' },
+  seniorMortgageKrw: { inputId: 'seniorMortgage', errorId: 'seniorMortgageError', maxLabel: '10,000,000 만원' },
+  jeonseDepositKrw: { inputId: 'depositAmount', errorId: 'depositAmountError', maxLabel: '10,000,000 만원' },
+  monthlyRentKrw: { inputId: 'monthlyRent', errorId: 'monthlyRentError', maxLabel: '100,000 만원' },
+  conversionRatePct: { inputId: 'conversionRate', errorId: 'conversionRateError', isRate: true }
+};
+
+const NUMERIC_BINDINGS = [
+  ['propertyValue', 'propertyValue', 'propertyValueKrw', '0', '100000000000'],
+  ['seniorMortgage', 'seniorMortgage', 'seniorMortgageKrw', '0', '100000000000'],
+  ['depositAmount', 'depositAmount', 'jeonseDepositKrw', '0', '100000000000'],
+  ['monthlyRent', 'monthlyRent', 'monthlyRentKrw', '0', '1000000000'],
+  ['conversionRate', 'conversionRate', 'conversionRatePct', '0.5', '20']
+];
 
 const language = el('language');
 const dialog = document.querySelector('dialog');
@@ -108,52 +156,118 @@ el('version').textContent = RELEASE + ' · Beta';
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
 
-function cloneState(src) {
-  return {
-    schemaVersion: 1,
-    region: Object.hasOwn(PRIORITY_TIERS, src.region) ? src.region : DEFAULT_STATE.region,
-    basis: src.basis === 'official' ? 'official' : 'market',
-    propertyValue: clampNum(src.propertyValue, 0, 10000000, DEFAULT_STATE.propertyValue),
-    seniorMortgage: clampNum(src.seniorMortgage, 0, 10000000, DEFAULT_STATE.seniorMortgage),
-    depositAmount: clampNum(src.depositAmount, 0, 10000000, DEFAULT_STATE.depositAmount),
-    monthlyRent: clampNum(src.monthlyRent, 0, 100000, DEFAULT_STATE.monthlyRent),
-    conversionRate: clampNum(src.conversionRate, 0.5, 20, DEFAULT_STATE.conversionRate),
-    checklist: Object.fromEntries(CHK_IDS.map(id => [id, Boolean(src.checklist?.[id])]))
-  };
-}
-
-function clampNum(v, min, max, fallback) {
+function clampFinite(v, min, max, fallback) {
   const n = Number(v);
   if (!Number.isFinite(n)) return fallback;
   return Math.max(min, Math.min(max, n));
 }
 
+function normalizeNumericRaw(raw) {
+  if (raw === undefined || raw === null) return '';
+  return String(raw).trim().replace(/[０-９]/g, c => String(c.charCodeAt(0) - 65296));
+}
+
+// Pure string decimal scaling (1 만원 = 10,000 KRW) — avoids IEEE-754 float drift completely.
+// Malformed, negative, empty, or over-precision inputs are returned untouched so engine rejects them.
+function manwonRawToKrw(raw) {
+  const s = normalizeNumericRaw(raw);
+  if (!s) return '';
+  if (/[eE+\-−－]/.test(s)) return s;
+  const parts = s.split('.');
+  if (parts.length > 2) return s;
+  let whole = parts[0];
+  const frac = parts[1] ?? '';
+  if (!whole) return s;
+  if (whole.includes(',')) {
+    const chunks = whole.split(',');
+    if (!/^[1-9]\d{0,2}$/.test(chunks[0]) || !chunks.slice(1).every(c => /^\d{3}$/.test(c))) {
+      return s;
+    }
+    whole = chunks.join('');
+  } else if (!/^\d+$/.test(whole)) {
+    return s;
+  }
+  if (frac && (!/^\d+$/.test(frac) || frac.length > 4)) {
+    return s;
+  }
+  const scaled = (whole + frac.padEnd(4, '0')).replace(/^0+(?=\d)/, '');
+  return scaled || '0';
+}
+
+function krwBigIntToManwonNumber(val) {
+  if (typeof val !== 'bigint') return null;
+  const num = Number(val) / 10000;
+  return Number.isFinite(num) ? num : null;
+}
+
+function cloneState(src) {
+  return {
+    schemaVersion: 1,
+    region: Object.hasOwn(PRIORITY_TIERS, src.region) ? src.region : DEFAULT_STATE.region,
+    basis: src.basis === 'official' ? 'official' : 'market',
+    propertyValue: clampFinite(src.propertyValue, 0, 10000000, DEFAULT_STATE.propertyValue),
+    seniorMortgage: clampFinite(src.seniorMortgage, 0, 10000000, DEFAULT_STATE.seniorMortgage),
+    depositAmount: clampFinite(src.depositAmount, 0, 10000000, DEFAULT_STATE.depositAmount),
+    monthlyRent: clampFinite(src.monthlyRent, 0, 100000, DEFAULT_STATE.monthlyRent),
+    conversionRate: clampFinite(src.conversionRate, 0.5, 20, DEFAULT_STATE.conversionRate),
+    checklist: Object.fromEntries(CHK_IDS.map(id => [id, Boolean(src.checklist?.[id])]))
+  };
+}
+
+function draftsFromState(s) {
+  return {
+    propertyValue: String(s.propertyValue),
+    seniorMortgage: String(s.seniorMortgage),
+    depositAmount: String(s.depositAmount),
+    monthlyRent: String(s.monthlyRent),
+    conversionRate: String(s.conversionRate)
+  };
+}
+
 function loadState() {
-  let state = cloneState(DEFAULT_STATE);
+  let loaded = cloneState(DEFAULT_STATE);
   try {
     const raw = localStorage.getItem(STATE_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
-        state = cloneState(parsed);
+        loaded = cloneState(parsed);
       }
     }
   } catch {}
-  // Hash parameters override initial scenario for link sharing (hash is never sent to servers)
+  const loadedDrafts = draftsFromState(loaded);
   if (location.hash && location.hash.length > 1) {
     const hp = new URLSearchParams(location.hash.slice(1));
-    if (hp.has('region') && Object.hasOwn(PRIORITY_TIERS, hp.get('region'))) state.region = hp.get('region');
-    if (hp.has('basis')) state.basis = hp.get('basis') === 'official' ? 'official' : 'market';
-    if (hp.has('val')) state.propertyValue = clampNum(hp.get('val'), 0, 10000000, state.propertyValue);
-    if (hp.has('mort')) state.seniorMortgage = clampNum(hp.get('mort'), 0, 10000000, state.seniorMortgage);
-    if (hp.has('dep')) state.depositAmount = clampNum(hp.get('dep'), 0, 10000000, state.depositAmount);
-    if (hp.has('rent')) state.monthlyRent = clampNum(hp.get('rent'), 0, 100000, state.monthlyRent);
-    if (hp.has('rate')) state.conversionRate = clampNum(hp.get('rate'), 0.5, 20, state.conversionRate);
+    if (hp.has('region') && Object.hasOwn(PRIORITY_TIERS, hp.get('region'))) loaded.region = hp.get('region');
+    if (hp.has('basis')) loaded.basis = hp.get('basis') === 'official' ? 'official' : 'market';
+    const hashFieldMap = [
+      ['val', 'propertyValue'],
+      ['mort', 'seniorMortgage'],
+      ['dep', 'depositAmount'],
+      ['rent', 'monthlyRent'],
+      ['rate', 'conversionRate']
+    ];
+    for (const [param, key] of hashFieldMap) {
+      if (hp.has(param)) {
+        const rawVal = hp.get(param);
+        loadedDrafts[key] = rawVal;
+      }
+    }
+    const candidateCheck = computeAuditFromDrafts(loaded.region, loaded.basis, loadedDrafts);
+    if (candidateCheck.ok) {
+      loaded.propertyValue = candidateCheck.prop;
+      loaded.seniorMortgage = candidateCheck.mort;
+      loaded.depositAmount = candidateCheck.dep;
+      loaded.monthlyRent = candidateCheck.rent;
+      loaded.conversionRate = candidateCheck.rate;
+    }
   }
-  return state;
+  return { state: loaded, drafts: loadedDrafts };
 }
 
-let state = loadState();
+const initialLoad = loadState();
+let state = initialLoad.state;
+let drafts = initialLoad.drafts;
 
 function saveState() {
   try {
@@ -178,72 +292,226 @@ function formatManwon(amount, lang) {
   return `${n.toLocaleString('en-US')} 만원 (${million.toLocaleString('en-US', { maximumFractionDigits: 1 })}M KRW)`;
 }
 
-function computeAudit(s) {
-  const prop = Math.max(0, Number(s.propertyValue) || 0);
-  const mort = Math.max(0, Number(s.seniorMortgage) || 0);
-  const dep = Math.max(0, Number(s.depositAmount) || 0);
-  const rent = Math.max(0, Number(s.monthlyRent) || 0);
-  const rate = clampNum(s.conversionRate, 0.5, 20, 5.0);
+function computeAuditFromKrw(input, options = {}) {
+  const evalDate = options.evaluationDate ?? DEFAULT_EVAL_DATE;
+  const now = options.now instanceof Date ? options.now : new Date();
+  return calcEngine.evaluate(input, { evaluationDate: evalDate, now });
+}
 
-  const recognizedValue = s.basis === 'official' ? prop * 1.4 : prop;
-  const hugCeiling = s.basis === 'official' ? prop * 1.26 : prop * 0.9;
-  const totalClaim = mort + dep;
-  const totalRatio = recognizedValue > 0 ? (totalClaim / recognizedValue) * 100 : 0;
-  const pureRatio = recognizedValue > 0 ? (dep / recognizedValue) * 100 : 0;
-  const hugPass = prop > 0 && dep > 0 ? totalClaim <= hugCeiling : null;
+function buildEngineInput(region, basis, rawDrafts) {
+  return {
+    region: String(region),
+    basis: String(basis),
+    propertyValueKrw: manwonRawToKrw(rawDrafts.propertyValue),
+    seniorMortgageKrw: manwonRawToKrw(rawDrafts.seniorMortgage),
+    jeonseDepositKrw: manwonRawToKrw(rawDrafts.depositAmount),
+    monthlyRentKrw: manwonRawToKrw(rawDrafts.monthlyRent),
+    conversionRatePct: normalizeNumericRaw(rawDrafts.conversionRate)
+  };
+}
 
-  const auction75Total = recognizedValue * 0.75;
-  const auction75Recoverable = Math.max(0, Math.min(dep, auction75Total - mort));
+function computeAuditFromDrafts(region, basis, rawDrafts) {
+  const input = buildEngineInput(region, basis, rawDrafts);
+  const res = computeAuditFromKrw(input);
+  const reviewNotice = CK.checkLawReviewDue(LAW_META, new Date());
+  const tier = PRIORITY_TIERS[region] || PRIORITY_TIERS.seoul;
 
-  const convertedJeonse = rent > 0 ? dep + (rent * 12) / (rate / 100) : dep;
-
-  const tier = PRIORITY_TIERS[s.region] || PRIORITY_TIERS.seoul;
-  const halfCap = recognizedValue * 0.5;
-  const eligible = dep > 0 && dep <= tier.depositCap;
-  const maxProtected = eligible ? Math.min(tier.maxRepayment, dep, halfCap) : 0;
-
-  let level = 'empty';
-  if (prop > 0 && dep > 0) {
-    if (totalRatio > 100) level = 'critical';
-    else if (totalRatio > 90 || hugPass === false || totalRatio > 80) level = 'high';
-    else if (totalRatio > 70) level = 'caution';
-    else level = 'safe';
+  if (!res.actionsAllowed) {
+    return {
+      ok: false,
+      errorField: res.errorField,
+      reason: res.reason,
+      reviewNotice,
+      prop: null,
+      mort: null,
+      dep: null,
+      rent: null,
+      rate: null,
+      recognizedValue: null,
+      hugCeiling: null,
+      totalClaim: null,
+      totalRatio: null,
+      pureRatio: null,
+      hugPass: null,
+      hugEligible: null,
+      excessKrw: null,
+      auction75Recoverable: null,
+      auction75Unrecovered: null,
+      convertedJeonse: null,
+      tier,
+      halfCap: null,
+      eligible: false,
+      maxProtected: 0,
+      level: 'empty'
+    };
   }
 
+  const out = res.snapshot.outputs;
+  const propKrw = BigInt(input.propertyValueKrw);
+  const mortKrw = BigInt(input.seniorMortgageKrw);
+  const depKrw = BigInt(input.jeonseDepositKrw);
+  const rentKrw = BigInt(input.monthlyRentKrw);
+  const rateNum = Number(input.conversionRatePct);
+
+  const hasCoreInputs = Boolean(out.hasCoreInputs);
+  const hasPropertyValue = Boolean(out.hasPropertyValue);
+  const totalRatioBps = typeof out.totalRatioBps === 'bigint' ? out.totalRatioBps : null;
+  const pureRatioBps = typeof out.pureRatioBps === 'bigint' ? out.pureRatioBps : null;
+
   return {
-    prop, mort, dep, rent, rate,
-    recognizedValue, hugCeiling, totalClaim,
-    totalRatio, pureRatio, hugPass,
-    auction75Recoverable, convertedJeonse,
-    tier, halfCap, eligible, maxProtected, level
+    ok: true,
+    errorField: null,
+    reason: null,
+    ruleSetId: res.snapshot.ruleSetId,
+    reviewNotice,
+    prop: krwBigIntToManwonNumber(propKrw),
+    mort: krwBigIntToManwonNumber(mortKrw),
+    dep: krwBigIntToManwonNumber(depKrw),
+    rent: krwBigIntToManwonNumber(rentKrw),
+    rate: rateNum,
+    recognizedValueKrw: out.recognizedValueKrw,
+    maxTotalDebtAndDepositKrw: out.maxTotalDebtAndDepositKrw,
+    totalExposureKrw: out.totalExposureKrw,
+    excessKrw: out.excessKrw,
+    hugEligible: Boolean(out.eligible),
+    auction75RecoverableKrw: out.auction75RecoverableKrw,
+    auction75UnrecoveredKrw: out.auction75UnrecoveredKrw,
+    convertedJeonseKrw: out.convertedJeonseKrw,
+    priorityProtectedKrw: out.priorityProtectedKrw,
+    totalRatioBps,
+    pureRatioBps,
+    recognizedValue: krwBigIntToManwonNumber(out.recognizedValueKrw),
+    hugCeiling: krwBigIntToManwonNumber(out.maxTotalDebtAndDepositKrw),
+    totalClaim: krwBigIntToManwonNumber(out.totalExposureKrw),
+    totalRatio: totalRatioBps !== null ? Number(totalRatioBps) / 100 : 0,
+    pureRatio: pureRatioBps !== null ? Number(pureRatioBps) / 100 : 0,
+    hugPass: hasCoreInputs ? Boolean(out.eligible) : null,
+    auction75Recoverable: krwBigIntToManwonNumber(out.auction75RecoverableKrw),
+    auction75Unrecovered: krwBigIntToManwonNumber(out.auction75UnrecoveredKrw),
+    convertedJeonse: krwBigIntToManwonNumber(out.convertedJeonseKrw),
+    tier,
+    halfCap: krwBigIntToManwonNumber(out.priorityHalfCapKrw),
+    eligible: Boolean(out.priorityEligible),
+    maxProtected: krwBigIntToManwonNumber(out.priorityProtectedKrw),
+    hasPropertyValue,
+    hasCoreInputs,
+    level: String(out.riskLevel || 'empty')
   };
+}
+
+// Legacy-compatible computeAudit(s) entry point backed by the single calculator-kit engine.
+function computeAudit(s) {
+  return computeAuditFromDrafts(
+    s.region,
+    s.basis,
+    {
+      propertyValue: String(s.propertyValue),
+      seniorMortgage: String(s.seniorMortgage),
+      depositAmount: String(s.depositAmount),
+      monthlyRent: String(s.monthlyRent),
+      conversionRate: String(s.conversionRate)
+    }
+  );
 }
 
 function syncInputsFromState() {
   el('regionSelect').value = state.region;
   el('basisMarket').setAttribute('aria-pressed', String(state.basis === 'market'));
   el('basisOfficial').setAttribute('aria-pressed', String(state.basis === 'official'));
-  el('propertyValue').value = String(state.propertyValue);
-  el('seniorMortgage').value = String(state.seniorMortgage);
-  el('depositAmount').value = String(state.depositAmount);
-  el('monthlyRent').value = String(state.monthlyRent);
-  el('conversionRate').value = String(state.conversionRate);
+  el('propertyValue').value = drafts.propertyValue;
+  el('seniorMortgage').value = drafts.seniorMortgage;
+  el('depositAmount').value = drafts.depositAmount;
+  el('monthlyRent').value = drafts.monthlyRent;
+  el('conversionRate').value = drafts.conversionRate;
   for (const id of CHK_IDS) {
     el(id).checked = Boolean(state.checklist[id]);
+  }
+}
+
+function updateFieldValidationUI(audit, t) {
+  for (const [engineField, meta] of Object.entries(FIELD_INPUT_IDS)) {
+    const inputNode = el(meta.inputId);
+    const errNode = el(meta.errorId);
+    const isErr = !audit.ok && audit.errorField === engineField;
+    inputNode.setAttribute('aria-invalid', String(isErr));
+    if (errNode) {
+      if (isErr) {
+        errNode.textContent = meta.isRate
+          ? t.errInvalidRate
+          : t.errInvalidAmount.replace('{max}', meta.maxLabel);
+        errNode.hidden = false;
+      } else {
+        errNode.textContent = '';
+        errNode.hidden = true;
+      }
+    }
   }
 }
 
 function renderAudit() {
   const lang = currentLang();
   const t = messages[lang];
-  const r = computeAudit(state);
+  const r = computeAuditFromDrafts(state.region, state.basis, drafts);
 
-  el('propertyValueFormatted').textContent = formatManwon(r.prop, lang);
-  el('seniorMortgageFormatted').textContent = formatManwon(r.mort, lang);
-  el('depositAmountFormatted').textContent = formatManwon(r.dep, lang);
-  el('monthlyRentFormatted').textContent = r.rent > 0 ? formatManwon(r.rent, lang) : '0';
+  const reviewBanner = el('reviewDueBanner');
+  if (reviewBanner) {
+    const notice = CK.checkLawReviewDue(LAW_META, new Date());
+    reviewBanner.hidden = !notice.due;
+  }
+
+  updateFieldValidationUI(r, t);
+
+  const copyBtn = el('copySummary');
+  const shareBtn = el('shareLink');
+  if (copyBtn) copyBtn.disabled = !r.ok;
+  if (shareBtn) shareBtn.disabled = !r.ok;
+
+  const previewMap = [
+    ['propertyValueFormatted', drafts.propertyValue, false],
+    ['seniorMortgageFormatted', drafts.seniorMortgage, false],
+    ['depositAmountFormatted', drafts.depositAmount, false],
+    ['monthlyRentFormatted', drafts.monthlyRent, true]
+  ];
+  for (const [targetId, raw, hideZero] of previewMap) {
+    const krw = manwonRawToKrw(raw);
+    const isDigits = /^\d+$/.test(krw);
+    if (!isDigits) {
+      el(targetId).textContent = '—';
+    } else {
+      const mVal = Number(BigInt(krw)) / 10000;
+      el(targetId).textContent = hideZero && mVal <= 0 ? '0' : formatManwon(mVal, lang);
+    }
+  }
 
   const card = el('verdictCard');
+  if (!r.ok) {
+    card.dataset.level = 'empty';
+    el('verdictBadge').textContent = t.verdictEmpty;
+    el('verdictDesc').textContent = t.validationBlocked;
+    el('verdictGlyph').setAttribute('d', 'M12 8v5m0 3h.01');
+    el('totalRatioHero').textContent = '—';
+    el('meterFill').style.width = '0%';
+    el('metricTotalRatioVal').textContent = '—';
+    el('metricPureRatioVal').textContent = '—';
+    el('metricRecognizedVal').textContent = '—';
+    el('metricHugLimitVal').textContent = '—';
+    el('hugStatusTag').textContent = '—';
+    el('hugStatusTag').removeAttribute('data-ok');
+    el('metricAuction75Val').textContent = '—';
+    if (el('auctionShortfallTag')) el('auctionShortfallTag').textContent = '';
+    el('metricConvertedVal').textContent = '—';
+    el('priorityBadge').textContent = '—';
+    el('priorityBadge').removeAttribute('data-eligible');
+    el('priorityProtectedVal').textContent = '—';
+    el('priorityRegionCapVal').textContent = formatManwon(r.tier.depositCap, lang);
+    el('priorityHalfCapVal').textContent = '—';
+    const doneCount = CHK_IDS.filter(id => state.checklist[id]).length;
+    el('checklistProgress').textContent = t.checklistProgress
+      .replace('{done}', String(doneCount))
+      .replace('{total}', String(CHK_IDS.length));
+    return;
+  }
+
   card.dataset.level = r.level;
 
   const badgeMap = {
@@ -253,7 +521,7 @@ function renderAudit() {
     high: ['verdictHigh', 'verdictHighDesc'],
     critical: ['verdictCritical', 'verdictCriticalDesc']
   };
-  const [bKey, dKey] = badgeMap[r.level];
+  const [bKey, dKey] = badgeMap[r.level] || badgeMap.empty;
   el('verdictBadge').textContent = t[bKey];
   el('verdictDesc').textContent = t[dKey];
 
@@ -262,25 +530,36 @@ function renderAudit() {
   else if (r.level === 'caution') glyph.setAttribute('d', 'M12 8v5m0 3h.01');
   else glyph.setAttribute('d', 'm9.5 9.5 5 5m0-5-5 5');
 
-  el('totalRatioHero').textContent = r.prop > 0 && r.dep > 0 ? r.totalRatio.toFixed(1) + '%' : '—';
-  const fillPct = r.prop > 0 && r.dep > 0 ? Math.min(100, (r.totalRatio / 120) * 100) : 0;
+  el('totalRatioHero').textContent = r.hasCoreInputs && r.totalRatioBps !== null ? r.totalRatio.toFixed(1) + '%' : '—';
+  const fillPct = r.hasCoreInputs && r.totalRatioBps !== null ? Math.min(100, Math.max(0, r.totalRatio)) : 0;
   el('meterFill').style.width = fillPct.toFixed(1) + '%';
 
-  el('metricTotalRatioVal').textContent = r.prop > 0 ? r.totalRatio.toFixed(1) + '%' : '—';
-  el('metricPureRatioVal').textContent = r.prop > 0 ? r.pureRatio.toFixed(1) + '%' : '—';
-  el('metricRecognizedVal').textContent = r.prop > 0 ? formatManwon(r.recognizedValue, lang) : '—';
-  el('metricHugLimitVal').textContent = r.prop > 0 ? formatManwon(r.hugCeiling, lang) : '—';
+  el('metricTotalRatioVal').textContent = r.hasPropertyValue && r.totalRatioBps !== null ? r.totalRatio.toFixed(1) + '%' : '—';
+  el('metricPureRatioVal').textContent = r.hasPropertyValue && r.pureRatioBps !== null ? r.pureRatio.toFixed(1) + '%' : '—';
+  el('metricRecognizedVal').textContent = r.hasPropertyValue ? formatManwon(r.recognizedValue, lang) : '—';
+  el('metricHugLimitVal').textContent = r.hasPropertyValue ? formatManwon(r.hugCeiling, lang) : '—';
 
   const hugTag = el('hugStatusTag');
   if (r.hugPass === null) {
     hugTag.textContent = '—';
     hugTag.removeAttribute('data-ok');
+  } else if (r.hugPass) {
+    hugTag.textContent = t.hugPass;
+    hugTag.dataset.ok = 'true';
   } else {
-    hugTag.textContent = r.hugPass ? t.hugPass : t.hugFail;
-    hugTag.dataset.ok = String(r.hugPass);
+    const excessManwon = krwBigIntToManwonNumber(r.excessKrw);
+    hugTag.textContent = `${t.hugFail} · ${t.hugExcessLabel.replace('{amount}', formatManwon(excessManwon, lang))}`;
+    hugTag.dataset.ok = 'false';
   }
 
-  el('metricAuction75Val').textContent = r.prop > 0 && r.dep > 0 ? formatManwon(r.auction75Recoverable, lang) : '—';
+  el('metricAuction75Val').textContent = r.hasCoreInputs ? formatManwon(r.auction75Recoverable, lang) : '—';
+  const shortfallTag = el('auctionShortfallTag');
+  if (shortfallTag) {
+    shortfallTag.textContent = r.hasCoreInputs && r.auction75Unrecovered > 0
+      ? t.auctionShortfallLabel.replace('{amount}', formatManwon(r.auction75Unrecovered, lang))
+      : '';
+  }
+
   el('metricConvertedVal').textContent = r.rent > 0 ? formatManwon(r.convertedJeonse, lang) : '—';
 
   const pBadge = el('priorityBadge');
@@ -294,7 +573,7 @@ function renderAudit() {
 
   el('priorityProtectedVal').textContent = r.dep > 0 ? formatManwon(r.maxProtected, lang) : '—';
   el('priorityRegionCapVal').textContent = formatManwon(r.tier.depositCap, lang);
-  el('priorityHalfCapVal').textContent = r.prop > 0 ? formatManwon(r.halfCap, lang) : '—';
+  el('priorityHalfCapVal').textContent = r.hasPropertyValue ? formatManwon(r.halfCap, lang) : '—';
 
   const doneCount = CHK_IDS.filter(id => state.checklist[id]).length;
   el('checklistProgress').textContent = t.checklistProgress
@@ -340,48 +619,54 @@ language.onchange = () => {
 window.addEventListener('languagechange', () => { if (!choice) translate(); });
 el('help').onclick = () => dialog.showModal();
 
-function bindNumericInput(id, key, min, max, fallback) {
-  const input = el(id);
-  const handler = () => {
-    const val = input.value === '' ? 0 : Number(input.value);
-    state[key] = clampNum(val, min, max, fallback);
+function persistIfValid() {
+  const audit = computeAuditFromDrafts(state.region, state.basis, drafts);
+  if (audit.ok) {
+    state.propertyValue = audit.prop;
+    state.seniorMortgage = audit.mort;
+    state.depositAmount = audit.dep;
+    state.monthlyRent = audit.rent;
+    state.conversionRate = audit.rate;
     saveState();
+  }
+}
+
+for (const [inputId, stateKey] of NUMERIC_BINDINGS) {
+  const input = el(inputId);
+  const onUpdate = () => {
+    drafts[stateKey] = input.value;
+    persistIfValid();
     renderAudit();
   };
-  input.addEventListener('input', handler);
-  input.addEventListener('change', () => {
-    input.value = String(state[key]);
-  });
+  input.addEventListener('input', onUpdate);
+  input.addEventListener('change', onUpdate);
+  input.addEventListener('blur', onUpdate);
 }
 
 el('regionSelect').addEventListener('change', () => {
   const v = el('regionSelect').value;
   if (Object.hasOwn(PRIORITY_TIERS, v)) {
     state.region = v;
-    saveState();
+    persistIfValid();
     renderAudit();
   }
 });
 
 el('basisMarket').onclick = () => {
   state.basis = 'market';
-  syncInputsFromState();
-  saveState();
+  el('basisMarket').setAttribute('aria-pressed', 'true');
+  el('basisOfficial').setAttribute('aria-pressed', 'false');
+  persistIfValid();
   renderAudit();
 };
 
 el('basisOfficial').onclick = () => {
   state.basis = 'official';
-  syncInputsFromState();
-  saveState();
+  el('basisMarket').setAttribute('aria-pressed', 'false');
+  el('basisOfficial').setAttribute('aria-pressed', 'true');
+  persistIfValid();
   renderAudit();
 };
-
-bindNumericInput('propertyValue', 'propertyValue', 0, 10000000, 0);
-bindNumericInput('seniorMortgage', 'seniorMortgage', 0, 10000000, 0);
-bindNumericInput('depositAmount', 'depositAmount', 0, 10000000, 0);
-bindNumericInput('monthlyRent', 'monthlyRent', 0, 100000, 0);
-bindNumericInput('conversionRate', 'conversionRate', 0.5, 20, 5.0);
 
 for (const id of CHK_IDS) {
   el(id).addEventListener('change', () => {
@@ -395,6 +680,7 @@ function applyPreset(key) {
   const p = PRESETS[key];
   if (!p) return;
   state = { ...state, ...p, checklist: { ...state.checklist } };
+  drafts = draftsFromState(state);
   syncInputsFromState();
   saveState();
   renderAudit();
@@ -405,7 +691,7 @@ el('presetRisky').onclick = () => applyPreset('risky');
 el('presetBanjeonse').onclick = () => applyPreset('banjeonse');
 
 el('resetBtn').onclick = () => {
-  undoSnapshot = cloneState(state);
+  undoSnapshot = { state: cloneState(state), drafts: { ...drafts } };
   state = cloneState({
     ...DEFAULT_STATE,
     propertyValue: 0,
@@ -413,6 +699,7 @@ el('resetBtn').onclick = () => {
     depositAmount: 0,
     monthlyRent: 0
   });
+  drafts = draftsFromState(state);
   syncInputsFromState();
   saveState();
   renderAudit();
@@ -420,10 +707,11 @@ el('resetBtn').onclick = () => {
     durationMs: 4200,
     onUndo: () => {
       if (!undoSnapshot) return;
-      state = cloneState(undoSnapshot);
+      state = cloneState(undoSnapshot.state);
+      drafts = { ...undoSnapshot.drafts };
       undoSnapshot = null;
       syncInputsFromState();
-      saveState();
+      persistIfValid();
       renderAudit();
     }
   });
@@ -455,7 +743,8 @@ async function copyTextSafe(text) {
 function buildSummaryText() {
   const lang = currentLang();
   const t = messages[lang];
-  const r = computeAudit(state);
+  const r = computeAuditFromDrafts(state.region, state.basis, drafts);
+  if (!r.ok) return '';
   const doneCount = CHK_IDS.filter(id => state.checklist[id]).length;
   const lines = [
     `[${t.appTitle}] (${RELEASE})`,
@@ -473,23 +762,27 @@ function buildSummaryText() {
 
 el('copySummary').onclick = async () => {
   const t = messages[currentLang()];
-  const ok = await copyTextSafe(buildSummaryText());
+  const summary = buildSummaryText();
+  if (!summary) return;
+  const ok = await copyTextSafe(summary);
   showToast(ok ? t.copiedToast : t.copyFailedToast);
 };
 
 el('shareLink').onclick = async () => {
   const t = messages[currentLang()];
+  const r = computeAuditFromDrafts(state.region, state.basis, drafts);
+  if (!r.ok) return;
   const base = location.protocol === 'file:'
     ? 'https://peterkuo.github.io/kr-jeonse-guard/'
     : location.origin + location.pathname;
   const hp = new URLSearchParams({
     region: state.region,
     basis: state.basis,
-    val: String(state.propertyValue),
-    mort: String(state.seniorMortgage),
-    dep: String(state.depositAmount),
-    rent: String(state.monthlyRent),
-    rate: String(state.conversionRate)
+    val: String(r.prop),
+    mort: String(r.mort),
+    dep: String(r.dep),
+    rent: String(r.rent),
+    rate: String(r.rate)
   });
   const shareUrl = `${base}?lang=${currentLang()}#${hp.toString()}`;
   if (typeof navigator.share === 'function' && location.protocol !== 'file:') {

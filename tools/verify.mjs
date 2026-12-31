@@ -35,7 +35,7 @@ test('Class (A) KR region-locked UI supports ko + en and falls back safely to en
 
 test('Jeonse risk ratio, HUG 126% rule, Banjeonse conversion, and super-priority repayment math', () => {
   const stubs = {
-    RELEASE: 'v001',
+    RELEASE: 'v003',
     messages,
     matchLanguage: () => null,
     detectLanguage: () => 'ko',
@@ -52,6 +52,8 @@ test('Jeonse risk ratio, HUG 126% rule, Banjeonse conversion, and super-priority
         textContent: '',
         value: '',
         checked: false,
+        hidden: false,
+        disabled: false,
         dataset: {},
         options: [{ textContent: '' }],
         add() {},
@@ -67,15 +69,41 @@ test('Jeonse risk ratio, HUG 126% rule, Banjeonse conversion, and super-priority
       createElement: () => ({ textContent: '' })
     }
   };
-  const ctx = { ...stubs };
-  runInNewContext(read('app.js') + '\nthis.__computeAudit = computeAudit;', ctx);
+  const ctx = { ...stubs, globalThis: null };
+  ctx.globalThis = ctx;
+  runInNewContext(read('calc-kit.js'), ctx);
+  runInNewContext(read('calc-descriptor.js'), ctx);
+  runInNewContext(read('app.js') + '\nthis.__computeAudit = computeAudit;\nthis.__computeAuditFromKrw = computeAuditFromKrw;\nthis.__LAW_META = LAW_META;\nthis.__cloneState = cloneState;\nthis.__loadState = loadState;\nthis.__manwonRawToKrw = manwonRawToKrw;', ctx);
   const compute = ctx.__computeAudit;
+  const computeKrw = ctx.__computeAuditFromKrw;
+
+  // All 5 LAW-SPEC.md official spot checks (exact KRW)
+  const spots = [
+    [{ region: 'seoul', basis: 'official', propertyValueKrw: '200000000', seniorMortgageKrw: '0', jeonseDepositKrw: '250000000', monthlyRentKrw: '0', conversionRatePct: '5.00' }, 252000000n, true, 0n],
+    [{ region: 'seoul', basis: 'official', propertyValueKrw: '200000000', seniorMortgageKrw: '0', jeonseDepositKrw: '260000000', monthlyRentKrw: '0', conversionRatePct: '5.00' }, 252000000n, false, 8000000n],
+    [{ region: 'seoul', basis: 'official', propertyValueKrw: '200000000', seniorMortgageKrw: '50000000', jeonseDepositKrw: '202000000', monthlyRentKrw: '0', conversionRatePct: '5.00' }, 252000000n, true, 0n],
+    [{ region: 'seoul', basis: 'official', propertyValueKrw: '200000000', seniorMortgageKrw: '100000000', jeonseDepositKrw: '180000000', monthlyRentKrw: '0', conversionRatePct: '5.00' }, 252000000n, false, 28000000n],
+    [{ region: 'seoul', basis: 'official', propertyValueKrw: '300000000', seniorMortgageKrw: '0', jeonseDepositKrw: '350000000', monthlyRentKrw: '0', conversionRatePct: '5.00' }, 378000000n, true, 0n]
+  ];
+  for (const [inp, cap, elig, excess] of spots) {
+    const r = computeKrw(inp);
+    assert.equal(r.actionsAllowed, true);
+    assert.equal(r.snapshot.outputs.maxTotalDebtAndDepositKrw, cap);
+    assert.equal(r.snapshot.outputs.eligible, elig);
+    assert.equal(r.snapshot.outputs.excessKrw, excess);
+  }
+
+  // LAW_META & reviewDue check (2027-01-01 not overdue yet; 2027-01-02 triggers notice)
+  assert.equal(ctx.__LAW_META.reviewDue, '2027-01-01');
+  assert.equal(ctx.CalculatorKit.checkLawReviewDue(ctx.__LAW_META, new Date('2027-01-01T12:00:00Z')).due, false);
+  assert.equal(ctx.CalculatorKit.checkLawReviewDue(ctx.__LAW_META, new Date('2027-01-02T12:00:00Z')).due, true);
 
   // Safe Seoul market case: 5억 시세, 5000만 근저당, 2.6억 보증금 -> 62.0% Safe
   const safe = compute({
     region: 'seoul', basis: 'market', propertyValue: 50000, seniorMortgage: 5000,
     depositAmount: 26000, monthlyRent: 0, conversionRate: 5.0
   });
+  assert.equal(safe.ok, true);
   assert.equal(safe.level, 'safe');
   assert.equal(safe.hugPass, true);
   assert.equal(safe.eligible, false);
@@ -87,9 +115,12 @@ test('Jeonse risk ratio, HUG 126% rule, Banjeonse conversion, and super-priority
     region: 'metro_overcrowded', basis: 'official', propertyValue: 18000, seniorMortgage: 6000,
     depositAmount: 19500, monthlyRent: 0, conversionRate: 5.0
   });
+  assert.equal(risky.ok, true);
   assert.equal(risky.hugCeiling, 18000 * 1.26);
   assert.equal(risky.hugPass, false);
   assert.equal(risky.level, 'critical');
+  assert.equal(risky.auction75Recoverable, 12900);
+  assert.equal(risky.auction75Unrecovered, 6600);
 
   // Banjeonse small tenant in Seoul: 1.2억 보증금 + 65만원 월세 (5.0% 전환율 -> +1.56억 = 2.76억 환산)
   // Super-priority eligibility uses pure deposit 1.2억 <= 1.65억 -> eligible, max 5,500만원
@@ -97,17 +128,92 @@ test('Jeonse risk ratio, HUG 126% rule, Banjeonse conversion, and super-priority
     region: 'seoul', basis: 'market', propertyValue: 35000, seniorMortgage: 8000,
     depositAmount: 12000, monthlyRent: 65, conversionRate: 5.0
   });
+  assert.equal(ban.ok, true);
   assert.equal(ban.eligible, true);
   assert.equal(ban.maxProtected, 5500);
   assert.equal(Math.round(ban.convertedJeonse), 27600);
+
+  // KR-JEONSE-GUARD-P1-001: 0% conversion rate MUST be rejected (never clamped to 0.5%)
+  const zeroRate = compute({
+    region: 'seoul', basis: 'market', propertyValue: 35000, seniorMortgage: 8000,
+    depositAmount: 12000, monthlyRent: 65, conversionRate: 0
+  });
+  assert.equal(zeroRate.ok, false);
+  assert.equal(zeroRate.errorField, 'conversionRatePct');
+  assert.equal(zeroRate.convertedJeonse, null);
 
   // 1/2 property value cap check: 8000만 주택, 보증금 5000만 (Seoul cap 5500만 -> capped at 4000만)
   const halfCapped = compute({
     region: 'seoul', basis: 'market', propertyValue: 8000, seniorMortgage: 0,
     depositAmount: 5000, monthlyRent: 0, conversionRate: 5.0
   });
+  assert.equal(halfCapped.ok, true);
   assert.equal(halfCapped.eligible, true);
   assert.equal(halfCapped.maxProtected, 4000);
+
+  // Exact string scaling helper (no float drift)
+  assert.equal(ctx.__manwonRawToKrw('18,000.5'), '180005000');
+  assert.equal(ctx.__manwonRawToKrw('０'), '0');
+  assert.equal(ctx.__manwonRawToKrw('12.12345'), '12.12345');
+  assert.equal(ctx.__manwonRawToKrw('-5'), '-5');
+});
+
+test('storage schema v1 migration and rollback round-trip keeps all fields and checklist intact', () => {
+  const saved = {
+    schemaVersion: 1,
+    region: 'metro_overcrowded',
+    basis: 'official',
+    propertyValue: 22000,
+    seniorMortgage: 3000,
+    depositAmount: 19000,
+    monthlyRent: 40,
+    conversionRate: 4.5,
+    checklist: { chk1: true, chk2: false, chk3: true, chk4: true, chk5: false, chk6: true, chk7: false }
+  };
+  const store = new Map([['kr-jeonse-guard.state.v1', JSON.stringify(saved)]]);
+  const stubs = {
+    RELEASE: 'v003',
+    messages,
+    matchLanguage: () => null,
+    detectLanguage: () => 'ko',
+    Option: class { constructor(text, value) { this.text = text; this.value = value; } },
+    location: new URL('https://example.org/kr-jeonse-guard/'),
+    history: { replaceState() {} },
+    navigator: { languages: ['ko'], language: 'ko' },
+    URLSearchParams,
+    window: { addEventListener() {} },
+    localStorage: {
+      getItem: k => store.get(k) ?? null,
+      setItem: (k, v) => store.set(k, v),
+      removeItem: k => store.delete(k)
+    },
+    document: {
+      documentElement: { lang: 'ko', dir: 'ltr' },
+      getElementById: () => ({
+        textContent: '', value: '', checked: false, hidden: false, disabled: false,
+        dataset: {}, options: [{ textContent: '' }], add() {}, addEventListener() {},
+        setAttribute() {}, removeAttribute() {}, replaceChildren() {}, style: {},
+        classList: { add() {}, remove() {} }
+      }),
+      querySelector: () => ({ open: false, showModal() {} }),
+      querySelectorAll: () => [],
+      createElement: () => ({ textContent: '' })
+    }
+  };
+  const ctx = { ...stubs, globalThis: null };
+  ctx.globalThis = ctx;
+  runInNewContext(read('calc-kit.js'), ctx);
+  runInNewContext(read('calc-descriptor.js'), ctx);
+  runInNewContext(read('app.js') + '\nthis.__loadState = loadState;\nthis.__cloneState = cloneState;', ctx);
+  const loaded = ctx.__loadState();
+  assert.deepEqual(JSON.parse(JSON.stringify(loaded.state)), saved);
+  // Modify and persist (simulate upgraded session), verify backward v1 JSON shape compatibility
+  const updated = ctx.__cloneState({ ...loaded.state, depositAmount: 20000, checklist: { ...loaded.state.checklist, chk7: true } });
+  assert.equal(updated.schemaVersion, 1);
+  assert.equal(updated.depositAmount, 20000);
+  assert.equal(updated.checklist.chk7, true);
+  assert.equal(updated.checklist.chk1, true);
+  assert.deepEqual(Object.keys(updated).sort(), Object.keys(saved).sort());
 });
 
 test('one portable file with same version and full license', () => {
@@ -116,7 +222,8 @@ test('one portable file with same version and full license', () => {
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.match(read('version.js').trim(), /^const RELEASE = 'v(?:\d{3}|[1-9]\d{3,})';$/);
   assert.ok(html.includes(read('version.js').trim()));
-  const stripped = html.replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '');
+  assert.equal(html.split("<a id=\"moreApps\" href=\"https://peterkuo.github.io/webApps/\" target=\"_blank\" rel=\"noopener noreferrer\">Web Apps ↗</a>").length, 2);
+  const stripped = html.replace("<a id=\"moreApps\" href=\"https://peterkuo.github.io/webApps/\" target=\"_blank\" rel=\"noopener noreferrer\">Web Apps ↗</a>", '').replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '');
   assert.doesNotMatch(stripped, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.match(html, /id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=[^"&]+&amp;lang=en"/);
   assert.doesNotMatch(read('style.css'), /@import\b|url\(/i);

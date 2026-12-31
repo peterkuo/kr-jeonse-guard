@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html data-region="KR" lang="ko">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -36,6 +38,8 @@
       </div>
       <button id="help" type="button" aria-label="도움말" aria-haspopup="dialog">?</button>
     </header>
+
+    <div id="reviewDueBanner" class="review-banner" role="status" data-text="reviewDueBanner" hidden></div>
 
     <div class="preset-bar" aria-label="Quick presets">
       <span class="preset-label" data-text="presetLabel">빠른 예시</span>
@@ -75,9 +79,10 @@
             <span id="propertyValueFormatted" class="krw-preview" dir="ltr"></span>
           </div>
           <div class="input-wrap">
-            <input id="propertyValue" type="number" inputmode="numeric" min="0" step="100" value="32000">
+            <input id="propertyValue" type="number" inputmode="decimal" min="0" max="10000000" step="100" value="32000">
             <span class="unit-suffix" data-text="manwonUnit">만원</span>
           </div>
+          <small id="propertyValueError" class="field-error" role="alert" hidden></small>
           <small class="field-hint" data-text="unitHint">만원 단위로 입력하세요 (예: 20,000 = 2억 원)</small>
         </div>
 
@@ -87,9 +92,10 @@
             <span id="seniorMortgageFormatted" class="krw-preview" dir="ltr"></span>
           </div>
           <div class="input-wrap">
-            <input id="seniorMortgage" type="number" inputmode="numeric" min="0" step="100" value="4000">
+            <input id="seniorMortgage" type="number" inputmode="decimal" min="0" max="10000000" step="100" value="4000">
             <span class="unit-suffix" data-text="manwonUnit">만원</span>
           </div>
+          <small id="seniorMortgageError" class="field-error" role="alert" hidden></small>
           <small class="field-hint" data-text="seniorMortgageHint">등기부등본 을구 채권최고액 기준 (대출 원금의 약 110~120%)</small>
         </div>
 
@@ -99,9 +105,10 @@
             <span id="depositAmountFormatted" class="krw-preview" dir="ltr"></span>
           </div>
           <div class="input-wrap">
-            <input id="depositAmount" type="number" inputmode="numeric" min="0" step="100" value="18000">
+            <input id="depositAmount" type="number" inputmode="decimal" min="0" max="10000000" step="100" value="18000">
             <span class="unit-suffix" data-text="manwonUnit">만원</span>
           </div>
+          <small id="depositAmountError" class="field-error" role="alert" hidden></small>
         </div>
 
         <div class="split-fields">
@@ -111,9 +118,10 @@
               <span id="monthlyRentFormatted" class="krw-preview" dir="ltr"></span>
             </div>
             <div class="input-wrap">
-              <input id="monthlyRent" type="number" inputmode="numeric" min="0" step="5" value="0">
+              <input id="monthlyRent" type="number" inputmode="decimal" min="0" max="100000" step="5" value="0">
               <span class="unit-suffix" data-text="manwonUnit">만원</span>
             </div>
+            <small id="monthlyRentError" class="field-error" role="alert" hidden></small>
           </div>
 
           <div class="field">
@@ -122,6 +130,7 @@
               <input id="conversionRate" type="number" inputmode="decimal" min="0.5" max="20" step="0.1" value="5.0">
               <span class="unit-suffix">%</span>
             </div>
+            <small id="conversionRateError" class="field-error" role="alert" hidden></small>
           </div>
         </div>
       </section>
@@ -146,13 +155,16 @@
           <div class="meter-wrap" aria-hidden="true">
             <div class="meter-track">
               <div id="meterFill" class="meter-fill"></div>
+              <span class="tick tick-50" title="50%"></span>
               <span class="tick tick-70" title="70%"></span>
               <span class="tick tick-80" title="80%"></span>
               <span class="tick tick-90" title="90%"></span>
-              <span class="tick tick-100" title="100%"></span>
             </div>
             <div class="meter-labels" dir="ltr">
-              <span>0%</span><span>70%</span><span>80%</span><span>90%</span><span>100%+</span>
+              <span class="ml ml-0">0%</span>
+              <span class="ml ml-50">50%</span>
+              <span class="ml ml-70">70%</span>
+              <span class="ml ml-100">100%+</span>
             </div>
           </div>
 
@@ -177,6 +189,7 @@
             <div class="metric-cell">
               <span class="metric-label" data-text="metricAuction75">75% 낙찰 가정 시 예상 회수</span>
               <strong id="metricAuction75Val" class="metric-val" dir="ltr">-</strong>
+              <small id="auctionShortfallTag" class="sub-tag"></small>
             </div>
             <div class="metric-cell">
               <span class="metric-label" data-text="metricConverted">월세 포함 환산전세금</span>
@@ -288,6 +301,7 @@
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
+    <p><a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">Web Apps ↗</a></p>
   </dialog>
   <div id="toast" popover="manual" role="status" aria-live="polite"></div>
 </body>

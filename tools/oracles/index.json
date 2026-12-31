@@ -1,0 +1,733 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "kr-jeonse-guard",
+  "cases": [
+    {
+      "id": "KR-HUG126-SPOT-01",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "kr-hug126-hlpa2023",
+      "sourceRefs": [
+        "LAW-SPEC S1 (HUG igdr000001.jsp)"
+      ],
+      "input": {
+        "region": "seoul",
+        "basis": "official",
+        "propertyValueKrw": "200000000",
+        "seniorMortgageKrw": "0",
+        "jeonseDepositKrw": "250000000",
+        "monthlyRentKrw": "0",
+        "conversionRatePct": "5.00"
+      },
+      "expected": {
+        "recognizedValueKrw": "280000000",
+        "maxTotalDebtAndDepositKrw": "252000000",
+        "totalExposureKrw": "250000000",
+        "eligible": true,
+        "excessKrw": "0",
+        "riskLevel": "high"
+      },
+      "derivation": [
+        "recognizedValue = round0(200,000,000 * 1.40) = 280,000,000 KRW",
+        "maxTotalDebtAndDeposit = round0(200,000,000 * 1.26) = 252,000,000 KRW",
+        "totalExposure = 0 + 250,000,000 = 250,000,000 <= 252,000,000 (eligible=true, excessKrw=0)",
+        "ratio = 250,000,000 / 280,000,000 = 89.2857% > 80% -> riskLevel=high"
+      ]
+    },
+    {
+      "id": "KR-HUG126-SPOT-02",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "kr-hug126-hlpa2023",
+      "sourceRefs": [
+        "LAW-SPEC S1 (HUG igdr000001.jsp)"
+      ],
+      "input": {
+        "region": "seoul",
+        "basis": "official",
+        "propertyValueKrw": "200000000",
+        "seniorMortgageKrw": "0",
+        "jeonseDepositKrw": "260000000",
+        "monthlyRentKrw": "0",
+        "conversionRatePct": "5.00"
+      },
+      "expected": {
+        "recognizedValueKrw": "280000000",
+        "maxTotalDebtAndDepositKrw": "252000000",
+        "totalExposureKrw": "260000000",
+        "eligible": false,
+        "excessKrw": "8000000",
+        "riskLevel": "high"
+      },
+      "derivation": [
+        "maxTotalDebtAndDeposit = round0(200,000,000 * 1.26) = 252,000,000 KRW",
+        "totalExposure = 0 + 260,000,000 = 260,000,000 > 252,000,000 (eligible=false)",
+        "excessKrw = 260,000,000 - 252,000,000 = 8,000,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-HUG126-SPOT-03",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "kr-hug126-hlpa2023",
+      "sourceRefs": [
+        "LAW-SPEC S1 (HUG igdr000001.jsp)"
+      ],
+      "input": {
+        "region": "seoul",
+        "basis": "official",
+        "propertyValueKrw": "200000000",
+        "seniorMortgageKrw": "50000000",
+        "jeonseDepositKrw": "202000000",
+        "monthlyRentKrw": "0",
+        "conversionRatePct": "5.00"
+      },
+      "expected": {
+        "recognizedValueKrw": "280000000",
+        "maxTotalDebtAndDepositKrw": "252000000",
+        "totalExposureKrw": "252000000",
+        "eligible": true,
+        "excessKrw": "0",
+        "totalRatioBps": "9000",
+        "riskLevel": "high"
+      },
+      "derivation": [
+        "maxTotalDebtAndDeposit = round0(200,000,000 * 1.26) = 252,000,000 KRW",
+        "totalExposure = 50,000,000 + 202,000,000 = 252,000,000 === 252,000,000 (eligible=true, excessKrw=0)",
+        "totalRatio = 252,000,000 / 280,000,000 = 90.00% (9000 bps)"
+      ]
+    },
+    {
+      "id": "KR-HUG126-SPOT-04",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "kr-hug126-hlpa2023",
+      "sourceRefs": [
+        "LAW-SPEC S1 (HUG igdr000001.jsp)"
+      ],
+      "input": {
+        "region": "seoul",
+        "basis": "official",
+        "propertyValueKrw": "200000000",
+        "seniorMortgageKrw": "100000000",
+        "jeonseDepositKrw": "180000000",
+        "monthlyRentKrw": "0",
+        "conversionRatePct": "5.00"
+      },
+      "expected": {
+        "recognizedValueKrw": "280000000",
+        "maxTotalDebtAndDepositKrw": "252000000",
+        "totalExposureKrw": "280000000",
+        "eligible": false,
+        "excessKrw": "28000000",
+        "totalRatioBps": "10000",
+        "riskLevel": "high"
+      },
+      "derivation": [
+        "maxTotalDebtAndDeposit = 252,000,000 KRW",
+        "totalExposure = 100,000,000 + 180,000,000 = 280,000,000 KRW (100% of 280M recognized)",
+        "excessKrw = 280,000,000 - 252,000,000 = 28,000,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-HUG126-SPOT-05",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "kr-hug126-hlpa2023",
+      "sourceRefs": [
+        "LAW-SPEC S2 (MOLIT)"
+      ],
+      "input": {
+        "region": "seoul",
+        "basis": "official",
+        "propertyValueKrw": "300000000",
+        "seniorMortgageKrw": "0",
+        "jeonseDepositKrw": "350000000",
+        "monthlyRentKrw": "0",
+        "conversionRatePct": "5.00"
+      },
+      "expected": {
+        "recognizedValueKrw": "420000000",
+        "maxTotalDebtAndDepositKrw": "378000000",
+        "totalExposureKrw": "350000000",
+        "eligible": true,
+        "excessKrw": "0"
+      },
+      "derivation": [
+        "recognizedValue = round0(300,000,000 * 1.40) = 420,000,000 KRW",
+        "maxTotalDebtAndDeposit = round0(300,000,000 * 1.26) = 378,000,000 KRW",
+        "totalExposure = 350,000,000 <= 378,000,000 (eligible=true, excessKrw=0)"
+      ]
+    },
+    {
+      "id": "KR-MARKET-SAFE-SEOUL",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "kr-hug126-hlpa2023",
+      "sourceRefs": [
+        "kr-jeonse-guard/tools/verify.mjs"
+      ],
+      "input": {
+        "region": "seoul",
+        "basis": "market",
+        "propertyValueKrw": "500000000",
+        "seniorMortgageKrw": "50000000",
+        "jeonseDepositKrw": "260000000",
+        "monthlyRentKrw": "0",
+        "conversionRatePct": "5.00"
+      },
+      "expected": {
+        "recognizedValueKrw": "500000000",
+        "maxTotalDebtAndDepositKrw": "450000000",
+        "totalExposureKrw": "310000000",
+        "eligible": true,
+        "excessKrw": "0",
+        "totalRatioBps": "6200",
+        "pureRatioBps": "5200",
+        "riskLevel": "safe",
+        "priorityEligible": false,
+        "priorityProtectedKrw": "0",
+        "auction75RecoverableKrw": "260000000",
+        "auction75UnrecoveredKrw": "0"
+      },
+      "derivation": [
+        "Market basis: recognized = 500M, HUG ceiling = 90% * 500M = 450M",
+        "totalExposure = 50M + 260M = 310M -> ratio = 62.00% <= 70% (safe), eligible=true",
+        "75% auction = 375M - 50M senior = 325M >= 260M deposit -> full 260M recoverable",
+        "Seoul small-tenant cap = 165M; deposit 260M > 165M -> ineligible (0)"
+      ]
+    },
+    {
+      "id": "KR-OFFICIAL-RISKY-VILLA",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "kr-hug126-hlpa2023",
+      "sourceRefs": [
+        "kr-jeonse-guard/tools/verify.mjs"
+      ],
+      "input": {
+        "region": "metro_overcrowded",
+        "basis": "official",
+        "propertyValueKrw": "180000000",
+        "seniorMortgageKrw": "60000000",
+        "jeonseDepositKrw": "195000000",
+        "monthlyRentKrw": "0",
+        "conversionRatePct": "5.00"
+      },
+      "expected": {
+        "recognizedValueKrw": "252000000",
+        "maxTotalDebtAndDepositKrw": "226800000",
+        "totalExposureKrw": "255000000",
+        "eligible": false,
+        "excessKrw": "28200000",
+        "riskLevel": "critical",
+        "auction75RecoverableKrw": "129000000",
+        "auction75UnrecoveredKrw": "66000000",
+        "priorityEligible": false,
+        "priorityProtectedKrw": "0"
+      },
+      "derivation": [
+        "recognized = 180M * 1.40 = 252M; HUG 126% cap = 180M * 1.26 = 226.8M",
+        "totalExposure = 60M + 195M = 255M > 252M (101.19% -> critical), excess = 28.2M",
+        "75% auction = 252M * 0.75 = 189M; after 60M senior = 129M recoverable, 66M unrecovered"
+      ]
+    },
+    {
+      "id": "KR-BANJEONSE-SEOUL-5PCT",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-hug126-hlpa2023",
+      "sourceRefs": [
+        "kr-jeonse-guard/tools/verify.mjs",
+        "Housing Lease Protection Act Enforcement Decree (2023-02-21)"
+      ],
+      "input": {
+        "region": "seoul",
+        "basis": "market",
+        "propertyValueKrw": "350000000",
+        "seniorMortgageKrw": "80000000",
+        "jeonseDepositKrw": "120000000",
+        "monthlyRentKrw": "650000",
+        "conversionRatePct": "5.00"
+      },
+      "expected": {
+        "convertedJeonseKrw": "276000000",
+        "priorityEligible": true,
+        "priorityProtectedKrw": "55000000",
+        "priorityHalfCapKrw": "175000000",
+        "eligible": true,
+        "riskLevel": "safe"
+      },
+      "derivation": [
+        "Annual rent = 650,000 * 12 = 7,800,000 KRW; at 5.00% -> 7,800,000 / 0.05 = 156,000,000 KRW",
+        "convertedJeonse = 120,000,000 + 156,000,000 = 276,000,000 KRW",
+        "Super-priority check uses pure deposit 120M <= Seoul 165M -> min(55M, 120M, 175M) = 55,000,000 KRW",
+        "totalExposure = 80M + 120M = 200M / 350M = 57.14% -> safe"
+      ]
+    },
+    {
+      "id": "KR-PRIORITY-HALF-CAP-80M",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-hug126-hlpa2023",
+      "sourceRefs": [
+        "Housing Lease Protection Act Enforcement Decree (2023-02-21)"
+      ],
+      "input": {
+        "region": "seoul",
+        "basis": "market",
+        "propertyValueKrw": "80000000",
+        "seniorMortgageKrw": "0",
+        "jeonseDepositKrw": "50000000",
+        "monthlyRentKrw": "0",
+        "conversionRatePct": "5.00"
+      },
+      "expected": {
+        "priorityEligible": true,
+        "priorityDepositCapKrw": "165000000",
+        "priorityMaxRepaymentKrw": "55000000",
+        "priorityHalfCapKrw": "40000000",
+        "priorityProtectedKrw": "40000000",
+        "riskLevel": "safe"
+      },
+      "derivation": [
+        "Seoul cap 165M >= deposit 50M -> eligible",
+        "1/2 statutory cap = 80M * 50% = 40M < 55M max repayment -> capped at 40,000,000 KRW",
+        "totalRatio = 50M / 80M = 62.50% -> safe"
+      ]
+    },
+    {
+      "id": "KR-PRIORITY-OVERCROWDED-AT-CAP",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-hug126-hlpa2023",
+      "sourceRefs": [
+        "Housing Lease Protection Act Enforcement Decree (2023-02-21)"
+      ],
+      "input": {
+        "region": "metro_overcrowded",
+        "basis": "market",
+        "propertyValueKrw": "300000000",
+        "seniorMortgageKrw": "0",
+        "jeonseDepositKrw": "145000000",
+        "monthlyRentKrw": "0",
+        "conversionRatePct": "5.00"
+      },
+      "expected": {
+        "priorityEligible": true,
+        "priorityDepositCapKrw": "145000000",
+        "priorityMaxRepaymentKrw": "48000000",
+        "priorityProtectedKrw": "48000000"
+      },
+      "derivation": [
+        "Overcrowded metro cap = 145,000,000 KRW; deposit exactly 145,000,000 -> eligible=true",
+        "1/2 cap = 150M >= 48M -> max protected = 48,000,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-PRIORITY-METRO-OVER-CAP",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-hug126-hlpa2023",
+      "sourceRefs": [
+        "Housing Lease Protection Act Enforcement Decree (2023-02-21)"
+      ],
+      "input": {
+        "region": "metro_city",
+        "basis": "market",
+        "propertyValueKrw": "200000000",
+        "seniorMortgageKrw": "0",
+        "jeonseDepositKrw": "85000001",
+        "monthlyRentKrw": "0",
+        "conversionRatePct": "5.00"
+      },
+      "expected": {
+        "priorityEligible": false,
+        "priorityDepositCapKrw": "85000000",
+        "priorityMaxRepaymentKrw": "28000000",
+        "priorityProtectedKrw": "0"
+      },
+      "derivation": [
+        "Metro city cap = 85,000,000 KRW; deposit 85,000,001 > 85,000,000 -> ineligible (0)"
+      ]
+    },
+    {
+      "id": "KR-PRIORITY-OTHER-AT-CAP",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-hug126-hlpa2023",
+      "sourceRefs": [
+        "Housing Lease Protection Act Enforcement Decree (2023-02-21)"
+      ],
+      "input": {
+        "region": "other",
+        "basis": "market",
+        "propertyValueKrw": "150000000",
+        "seniorMortgageKrw": "0",
+        "jeonseDepositKrw": "75000000",
+        "monthlyRentKrw": "0",
+        "conversionRatePct": "5.00"
+      },
+      "expected": {
+        "priorityEligible": true,
+        "priorityDepositCapKrw": "75000000",
+        "priorityMaxRepaymentKrw": "25000000",
+        "priorityProtectedKrw": "25000000"
+      },
+      "derivation": [
+        "Other region cap = 75,000,000 KRW; deposit 75,000,000 <= 75,000,000 -> eligible=true",
+        "1/2 cap = 75M >= 25M -> protected = 25,000,000 KRW"
+      ]
+    },
+    {
+      "id": "KR-RISK-BOUNDARY-70-EXACT",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-hug126-hlpa2023",
+      "sourceRefs": [
+        "kr-jeonse-guard risk-tier specification"
+      ],
+      "input": {
+        "region": "seoul",
+        "basis": "market",
+        "propertyValueKrw": "300000000",
+        "seniorMortgageKrw": "30000000",
+        "jeonseDepositKrw": "180000000",
+        "monthlyRentKrw": "0",
+        "conversionRatePct": "5.00"
+      },
+      "expected": {
+        "totalExposureKrw": "210000000",
+        "totalRatioBps": "7000",
+        "riskLevel": "safe"
+      },
+      "derivation": [
+        "210,000,000 * 100 === 300,000,000 * 70 -> exactly 70.00%, not strictly greater -> safe"
+      ]
+    },
+    {
+      "id": "KR-RISK-BOUNDARY-70-OVER",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-hug126-hlpa2023",
+      "sourceRefs": [
+        "kr-jeonse-guard risk-tier specification"
+      ],
+      "input": {
+        "region": "seoul",
+        "basis": "market",
+        "propertyValueKrw": "300000000",
+        "seniorMortgageKrw": "30000000",
+        "jeonseDepositKrw": "180000001",
+        "monthlyRentKrw": "0",
+        "conversionRatePct": "5.00"
+      },
+      "expected": {
+        "totalExposureKrw": "210000001",
+        "riskLevel": "caution"
+      },
+      "derivation": [
+        "210,000,001 * 100 > 300,000,000 * 70 -> unrounded ratio strictly > 70% -> caution"
+      ]
+    },
+    {
+      "id": "KR-EMPTY-RESET-ZERO-VALUE",
+      "kind": "edge",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-hug126-hlpa2023",
+      "sourceRefs": [
+        "kr-jeonse-guard reset empty state contract"
+      ],
+      "input": {
+        "region": "seoul",
+        "basis": "market",
+        "propertyValueKrw": "0",
+        "seniorMortgageKrw": "0",
+        "jeonseDepositKrw": "0",
+        "monthlyRentKrw": "0",
+        "conversionRatePct": "5.00"
+      },
+      "expected": {
+        "hasCoreInputs": false,
+        "hasPropertyValue": false,
+        "riskLevel": "empty",
+        "priorityEligible": false,
+        "priorityProtectedKrw": "0"
+      },
+      "derivation": [
+        "Zero property value and zero deposit -> empty state, no fake ratio denominator"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "KR-JEONSE-AMOUNT-001: Exact non-negative integer KRW up to 100,000,000,000",
+      "digits": 0,
+      "decimal": ".",
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "100000000000",
+      "grouped": [
+        "200,000,000",
+        200000000
+      ],
+      "extra": [
+        [
+          "123.45",
+          null
+        ],
+        [
+          "1,23",
+          null
+        ],
+        [
+          "２５０００００００",
+          250000000
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "100000000001",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "conversionRateField": {
+        "basis": "KR-JEONSE-GUARD-P1-001: Zero or out-of-range conversion rate must retract outputs, never clamp to 0.5%",
+        "field": "conversionRatePct",
+        "outputId": "convertedJeonseKrw",
+        "valid": [
+          "5.00",
+          180000000
+        ],
+        "cases": [
+          [
+            {
+              "monthlyRentKrw": "650000",
+              "jeonseDepositKrw": "120000000",
+              "conversionRatePct": "5.00"
+            },
+            276000000
+          ],
+          [
+            {
+              "monthlyRentKrw": "650000",
+              "jeonseDepositKrw": "120000000",
+              "conversionRatePct": "0"
+            },
+            null
+          ],
+          [
+            {
+              "monthlyRentKrw": "650000",
+              "jeonseDepositKrw": "120000000",
+              "conversionRatePct": "0.49"
+            },
+            null
+          ],
+          [
+            {
+              "monthlyRentKrw": "650000",
+              "jeonseDepositKrw": "120000000",
+              "conversionRatePct": "20.01"
+            },
+            null
+          ],
+          [
+            {
+              "monthlyRentKrw": "650000",
+              "jeonseDepositKrw": "120000000",
+              "conversionRatePct": ""
+            },
+            null
+          ],
+          [
+            {
+              "monthlyRentKrw": "650000",
+              "jeonseDepositKrw": "120000000",
+              "conversionRatePct": "0.50"
+            },
+            1680000000
+          ],
+          [
+            {
+              "monthlyRentKrw": "650000",
+              "jeonseDepositKrw": "120000000",
+              "conversionRatePct": "5.00"
+            },
+            276000000
+          ]
+        ]
+      },
+      "propertyValueField": {
+        "basis": "KR-JEONSE-FIELD-PROPVAL: Invalid property value retracts HUG ceiling and recovers cleanly",
+        "field": "propertyValueKrw",
+        "outputId": "maxTotalDebtAndDepositKrw",
+        "valid": [
+          "300000000",
+          270000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-100",
+            null
+          ],
+          [
+            "200000000.5",
+            null
+          ],
+          [
+            "100000000001",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "300000000",
+            270000000
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "hug126EligibilityBoundary": {
+        "basis": "LAW-SPEC S1: HUG 126% cap on 200M official price = 252,000,000 KRW exact",
+        "field": "jeonseDepositKrw",
+        "outputId": "eligible",
+        "before": [
+          {
+            "basis": "official",
+            "propertyValueKrw": "200000000",
+            "seniorMortgageKrw": "50000000",
+            "jeonseDepositKrw": "201999999"
+          },
+          true
+        ],
+        "at": [
+          {
+            "basis": "official",
+            "propertyValueKrw": "200000000",
+            "seniorMortgageKrw": "50000000",
+            "jeonseDepositKrw": "202000000"
+          },
+          true
+        ],
+        "after": [
+          {
+            "basis": "official",
+            "propertyValueKrw": "200000000",
+            "seniorMortgageKrw": "50000000",
+            "jeonseDepositKrw": "202000001"
+          },
+          false
+        ]
+      },
+      "market90RiskBoundary": {
+        "basis": "KR-MARKET-80-BOUNDARY: Combined debt ratio strictly above 80% triggers high risk",
+        "field": "jeonseDepositKrw",
+        "outputId": "riskLevel",
+        "before": [
+          {
+            "basis": "market",
+            "propertyValueKrw": "300000000",
+            "seniorMortgageKrw": "30000000",
+            "jeonseDepositKrw": "209999999"
+          },
+          "caution"
+        ],
+        "at": [
+          {
+            "basis": "market",
+            "propertyValueKrw": "300000000",
+            "seniorMortgageKrw": "30000000",
+            "jeonseDepositKrw": "210000000"
+          },
+          "caution"
+        ],
+        "after": [
+          {
+            "basis": "market",
+            "propertyValueKrw": "300000000",
+            "seniorMortgageKrw": "30000000",
+            "jeonseDepositKrw": "210000001"
+          },
+          "high"
+        ]
+      },
+      "seoulPriorityCapBoundary": {
+        "basis": "HLPA Enforcement Decree (2023-02-21): Seoul small-tenant cap 165,000,000 KRW exact",
+        "field": "jeonseDepositKrw",
+        "outputId": "priorityProtectedKrw",
+        "before": [
+          {
+            "region": "seoul",
+            "basis": "market",
+            "propertyValueKrw": "300000000",
+            "jeonseDepositKrw": "164999999"
+          },
+          55000000
+        ],
+        "at": [
+          {
+            "region": "seoul",
+            "basis": "market",
+            "propertyValueKrw": "300000000",
+            "jeonseDepositKrw": "165000000"
+          },
+          55000000
+        ],
+        "after": [
+          {
+            "region": "seoul",
+            "basis": "market",
+            "propertyValueKrw": "300000000",
+            "jeonseDepositKrw": "165000001"
+          },
+          0
+        ]
+      },
+      "risk70ExactBoundary": {
+        "basis": "KR-RISK-70-BOUNDARY: Exact unrounded 70% comparison (safe vs caution)",
+        "field": "jeonseDepositKrw",
+        "outputId": "riskLevel",
+        "before": [
+          {
+            "basis": "market",
+            "propertyValueKrw": "300000000",
+            "seniorMortgageKrw": "30000000",
+            "jeonseDepositKrw": "179999999"
+          },
+          "safe"
+        ],
+        "at": [
+          {
+            "basis": "market",
+            "propertyValueKrw": "300000000",
+            "seniorMortgageKrw": "30000000",
+            "jeonseDepositKrw": "180000000"
+          },
+          "safe"
+        ],
+        "after": [
+          {
+            "basis": "market",
+            "propertyValueKrw": "300000000",
+            "seniorMortgageKrw": "30000000",
+            "jeonseDepositKrw": "180000001"
+          },
+          "caution"
+        ]
+      }
+    }
+  }
+}

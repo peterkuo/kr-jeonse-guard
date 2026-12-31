@@ -1,0 +1,59 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "KR-JEONSE-AMOUNT-001: Exact non-negative integer KRW up to 100,000,000,000",
+      "regional": true
+    },
+    "conversionRateField": {
+      "kind": "field",
+      "basis": "KR-JEONSE-GUARD-P1-001: Zero or out-of-range conversion rate must retract outputs, never clamp to 0.5%",
+      "regional": true
+    },
+    "propertyValueField": {
+      "kind": "field",
+      "basis": "KR-JEONSE-FIELD-PROPVAL: Invalid property value retracts HUG ceiling and recovers cleanly",
+      "regional": true
+    },
+    "hug126EligibilityBoundary": {
+      "kind": "boundary",
+      "basis": "LAW-SPEC S1: HUG 126% cap on 200M official price = 252,000,000 KRW exact",
+      "regional": true
+    },
+    "market90RiskBoundary": {
+      "kind": "boundary",
+      "basis": "KR-MARKET-80-BOUNDARY: Combined debt ratio strictly above 80% triggers high risk",
+      "regional": true
+    },
+    "seoulPriorityCapBoundary": {
+      "kind": "boundary",
+      "basis": "HLPA Enforcement Decree (2023-02-21): Seoul small-tenant cap 165,000,000 KRW exact",
+      "regional": true
+    },
+    "risk70ExactBoundary": {
+      "kind": "boundary",
+      "basis": "KR-RISK-70-BOUNDARY: Exact unrounded 70% comparison (safe vs caution)",
+      "regional": true
+    }
+  }
+}
